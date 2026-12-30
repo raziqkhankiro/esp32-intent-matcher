@@ -1,0 +1,418 @@
+[
+ {
+  "text": "kamre mein light jalao",
+  "expected": "LIGHT_ON"
+ },
+ {
+  "text": "batti to on karo",
+  "expected": "LIGHT_ON"
+ },
+ {
+  "text": "lamp jala kar roshni karo",
+  "expected": "LIGHT_ON"
+ },
+ {
+  "text": "bulb chala do",
+  "expected": "LIGHT_ON"
+ },
+ {
+  "text": "kamre ki batti bujhao",
+  "expected": "LIGHT_OFF"
+ },
+ {
+  "text": "lamp to band karo",
+  "expected": "LIGHT_OFF"
+ },
+ {
+  "text": "bulb bujha kar andhera karo",
+  "expected": "LIGHT_OFF"
+ },
+ {
+  "text": "light to off karo",
+  "expected": "LIGHT_OFF"
+ },
+ {
+  "text": "kamre ka pankha chalao",
+  "expected": "FAN_ON"
+ },
+ {
+  "text": "fan to on karo",
+  "expected": "FAN_ON"
+ },
+ {
+  "text": "pankha chala kar hawa karo",
+  "expected": "FAN_ON"
+ },
+ {
+  "text": "fan ghuma do",
+  "expected": "FAN_ON"
+ },
+ {
+  "text": "kamre ka pankha roko",
+  "expected": "FAN_OFF"
+ },
+ {
+  "text": "fan to band karo",
+  "expected": "FAN_OFF"
+ },
+ {
+  "text": "pankha rok kar band karo",
+  "expected": "FAN_OFF"
+ },
+ {
+  "text": "fan off kar dein zara",
+  "expected": "FAN_OFF"
+ },
+ {
+  "text": "pankha 3 number par rakho",
+  "expected": "FAN_SPEED"
+ },
+ {
+  "text": "fan ki speed 3 rakho",
+  "expected": "FAN_SPEED"
+ },
+ {
+  "text": "speed 3 par fan chalao",
+  "expected": "FAN_SPEED"
+ },
+ {
+  "text": "pankhe ki raftaar 3 karo",
+  "expected": "FAN_SPEED"
+ },
+ {
+  "text": "kamre ka ac chalao",
+  "expected": "AC_ON"
+ },
+ {
+  "text": "ac to on karo",
+  "expected": "AC_ON"
+ },
+ {
+  "text": "thandak ke liye ac on karo",
+  "expected": "AC_ON"
+ },
+ {
+  "text": "air conditioner start karo",
+  "expected": "AC_ON"
+ },
+ {
+  "text": "kamre ka ac roko",
+  "expected": "AC_OFF"
+ },
+ {
+  "text": "ac to band karo",
+  "expected": "AC_OFF"
+ },
+ {
+  "text": "air conditioner rok do",
+  "expected": "AC_OFF"
+ },
+ {
+  "text": "ac off kar dein zara",
+  "expected": "AC_OFF"
+ },
+ {
+  "text": "ac ko 24 par chalao",
+  "expected": "AC_TEMP"
+ },
+ {
+  "text": "thandak 24 degree rakho",
+  "expected": "AC_TEMP"
+ },
+ {
+  "text": "ac temperature 24 rakho",
+  "expected": "AC_TEMP"
+ },
+ {
+  "text": "24 degree ac karo",
+  "expected": "AC_TEMP"
+ },
+ {
+  "text": "kamra kitna garam hai batao",
+  "expected": "GET_TEMPERATURE"
+ },
+ {
+  "text": "temperature dekh lo",
+  "expected": "GET_TEMPERATURE"
+ },
+ {
+  "text": "garmi check kar ke batao",
+  "expected": "GET_TEMPERATURE"
+ },
+ {
+  "text": "abhi kitna temperature hai",
+  "expected": "GET_TEMPERATURE"
+ },
+ {
+  "text": "devices ka status batao",
+  "expected": "GET_STATUS"
+ },
+ {
+  "text": "kya on hai kya off hai",
+  "expected": "GET_STATUS"
+ },
+ {
+  "text": "poori report do",
+  "expected": "GET_STATUS"
+ },
+ {
+  "text": "halat batao sab ki",
+  "expected": "GET_STATUS"
+ },
+ {
+  "text": "darwaze par tala lagao",
+  "expected": "DOOR_LOCK"
+ },
+ {
+  "text": "door lock kar dein zara",
+  "expected": "DOOR_LOCK"
+ },
+ {
+  "text": "tala lagao door par",
+  "expected": "DOOR_LOCK"
+ },
+ {
+  "text": "darwaza lock kar dein",
+  "expected": "DOOR_LOCK"
+ },
+ {
+  "text": "darwaze ka lock khol do",
+  "expected": "DOOR_UNLOCK"
+ },
+ {
+  "text": "door unlock kar dein zara",
+  "expected": "DOOR_UNLOCK"
+ },
+ {
+  "text": "tala kholo door ka",
+  "expected": "DOOR_UNLOCK"
+ },
+ {
+  "text": "darwaza unlock kar dein",
+  "expected": "DOOR_UNLOCK"
+ },
+ {
+  "text": "alarm to lagao",
+  "expected": "ALARM_ON"
+ },
+ {
+  "text": "subah ke liye alarm on karo",
+  "expected": "ALARM_ON"
+ },
+ {
+  "text": "alarm chala dein",
+  "expected": "ALARM_ON"
+ },
+ {
+  "text": "alarm set kar dein",
+  "expected": "ALARM_ON"
+ },
+ {
+  "text": "alarm to band karo",
+  "expected": "ALARM_OFF"
+ },
+ {
+  "text": "alarm rok dein",
+  "expected": "ALARM_OFF"
+ },
+ {
+  "text": "alarm ki ghanti band karo",
+  "expected": "ALARM_OFF"
+ },
+ {
+  "text": "alarm off kar dein zara",
+  "expected": "ALARM_OFF"
+ },
+ {
+  "text": "koi gana chala do",
+  "expected": "MUSIC_PLAY"
+ },
+ {
+  "text": "music to chalao",
+  "expected": "MUSIC_PLAY"
+ },
+ {
+  "text": "gaana sunao zara",
+  "expected": "MUSIC_PLAY"
+ },
+ {
+  "text": "music laga do",
+  "expected": "MUSIC_PLAY"
+ },
+ {
+  "text": "gaana to band karo",
+  "expected": "MUSIC_STOP"
+ },
+ {
+  "text": "music rok dein",
+  "expected": "MUSIC_STOP"
+ },
+ {
+  "text": "gana rok kar band karo",
+  "expected": "MUSIC_STOP"
+ },
+ {
+  "text": "music off kar dein zara",
+  "expected": "MUSIC_STOP"
+ },
+ {
+  "text": "mujhe bhook lagi hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "kal mausam kaisa hoga",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "ek kahani sunao",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "cricket match kab hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "mera phone kahan hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "chai bana do",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "paise kitne hain account mein",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "aaj ki khabar sunao",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "mujhe neend aa rahi hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "school kab khulega",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "train ka time batao",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "yeh gana kis ne gaya hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "photo kheench do",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "video call lagao",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "khaana order kar do",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "taxi bula do",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "mera naam kya hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "do aur do kitne hote hain",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "urdu mein tarjuma karo",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "barish hogi kya aaj",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "mujhe ek joke sunao",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "battery kitni bachi hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "wifi ka password kya hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "kal chhutti hai kya",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "bazaar chalna hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "dawai ka time ho gaya",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "mehman aa rahe hain",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "kapre dho do",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "gaari start karo",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "petrol kitna hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "bijli ka bill kitna aaya",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "mera dost kahan hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "film lagao tv par",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "khelna hai bahar",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "padhai karni hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "note likh do",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "yaad dilao kal subah",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "samay kya hua hai",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "din kaisa guzra",
+  "expected": "REJECTED"
+ },
+ {
+  "text": "shukriya bohat",
+  "expected": "REJECTED"
+ }
+]

@@ -1,0 +1,201 @@
+text,category,expected,predicted,confidence,accepted,reason,verdict
+andhera ho gaya hai bedroom wali batti jala do na,valid,LIGHT_ON,LIGHT_ON,0.903,ACCEPTED,ok,correct
+kitchen mein andhera hai lamp roshan kar dein,valid,LIGHT_ON,LIGHT_ON,0.956,ACCEPTED,ok,correct
+zara hall ki light on kar do mehman aane wale hain,valid,LIGHT_ON,LIGHT_ON,0.980,ACCEPTED,ok,correct
+please switch the porch light on it is getting dark,valid,LIGHT_ON,LIGHT_ON,0.911,ACCEPTED,ok,correct
+study table wala lamp jala do parhna hai,valid,LIGHT_ON,LIGHT_ON,0.975,ACCEPTED,ok,correct
+batti on karo na,valid,LIGHT_ON,LIGHT_ON,0.968,ACCEPTED,ok,correct
+seedhiyon wali light chala dein girne ka dar hai,valid,LIGHT_ON,LIGHT_ON,0.933,ACCEPTED,ok,correct
+sone laga hoon kamre ki batti bujha do,valid,LIGHT_OFF,LIGHT_OFF,0.462,REJECTED,low_confidence,good_rejected
+tv dekhte hue light band kar do,valid,LIGHT_OFF,LIGHT_OFF,0.967,ACCEPTED,ok,correct
+please turn the bedroom lamp off,valid,LIGHT_OFF,LIGHT_OFF,0.914,ACCEPTED,ok,correct
+hall wali light off kar dein sab so gaye hain,valid,LIGHT_OFF,LIGHT_OFF,0.740,ACCEPTED,ok,correct
+batti band karo bijli zaya ho rahi hai,valid,LIGHT_OFF,LIGHT_OFF,0.982,ACCEPTED,ok,correct
+kitchen ki light bujha dein kaam khatam ho gaya,valid,LIGHT_OFF,LIGHT_OFF,0.755,ACCEPTED,ok,correct
+zara porch wali light off kar do subah ho gayi hai,valid,LIGHT_OFF,LIGHT_OFF,0.886,ACCEPTED,ok,correct
+"upar wale pankhe ko ghuma dein, paseene se qameez chipak rahi hai",valid,FAN_ON,UNKNOWN,0.632,REJECTED,unknown_intent,good_rejected
+bedroom ka fan on kar dein hawa ruk gayi hai,valid,FAN_ON,FAN_ON,0.972,ACCEPTED,ok,correct
+please start the ceiling fan,valid,FAN_ON,FAN_ON,0.992,ACCEPTED,ok,correct
+pankha ghuma do zara paseena aa raha hai,valid,FAN_ON,FAN_ON,0.953,ACCEPTED,ok,correct
+lounge wala fan on karo mehman baithe hain,valid,FAN_ON,FAN_ON,0.977,ACCEPTED,ok,correct
+fan chala do boht garmi hai,valid,FAN_ON,FAN_ON,0.884,ACCEPTED,ok,correct
+"hawa ka jhonka kaafi ho gaya, ceiling fan rok dein ab",valid,FAN_OFF,FAN_OFF,0.907,ACCEPTED,ok,correct
+fan off kar dein kambal mein bhi thand hai,valid,FAN_OFF,FAN_OFF,0.978,ACCEPTED,ok,correct
+please stop the bedroom fan,valid,FAN_OFF,FAN_OFF,0.905,ACCEPTED,ok,correct
+pankha rok do kagaz ur rahe hain,valid,FAN_OFF,FAN_OFF,0.985,ACCEPTED,ok,correct
+lounge ka fan band karo sab bahar ja rahe hain,valid,FAN_OFF,FAN_OFF,0.924,ACCEPTED,ok,correct
+fan band kar do awaaz aa rahi hai,valid,FAN_OFF,FAN_OFF,0.981,ACCEPTED,ok,correct
+pankha tez karo speed 5 par kar do,valid,FAN_SPEED,FAN_SPEED,0.986,ACCEPTED,ok,correct
+fan ki speed 2 kar dein hawa zyada tez hai,valid,FAN_SPEED,FAN_SPEED,0.972,ACCEPTED,ok,correct
+please set the fan speed to 3,valid,FAN_SPEED,FAN_SPEED,0.954,ACCEPTED,ok,correct
+pankha 4 number par chala do,valid,FAN_SPEED,FAN_SPEED,0.911,ACCEPTED,ok,correct
+speed 1 kar do fan ki bas halki hawa chahiye,valid,FAN_SPEED,FAN_SPEED,0.972,ACCEPTED,ok,correct
+bedroom fan ko speed 4 do na,valid,FAN_SPEED,FAN_SPEED,0.978,ACCEPTED,ok,correct
+fan speed 5 karo garmi boht hai,valid,FAN_SPEED,FAN_SPEED,0.950,ACCEPTED,ok,correct
+"kamre ki deewarein tap rahi hain, thandi hawa wala system jaga dein",valid,AC_ON,UNKNOWN,0.517,REJECTED,unknown_intent,good_rejected
+please turn on the air conditioner in the lounge,valid,AC_ON,AC_ON,0.947,ACCEPTED,ok,correct
+garmi boht zyada hai ac on karo na,valid,AC_ON,AC_ON,0.946,ACCEPTED,ok,correct
+bedroom wala ac start kar dein sone ka time hai,valid,AC_ON,AC_ON,0.963,ACCEPTED,ok,correct
+ac on kar do mehman aa gaye hain,valid,AC_ON,AC_ON,0.976,ACCEPTED,ok,correct
+zara ac chala dein paseene choot rahe hain,valid,AC_ON,AC_ON,0.955,ACCEPTED,ok,correct
+ac band kar do thand lagne lagi hai,valid,AC_OFF,AC_OFF,0.976,ACCEPTED,ok,correct
+"ab thandak zyada ho gayi hai, air conditioner ko araam dein",valid,AC_OFF,AC_OFF,0.364,REJECTED,number_missing,good_rejected
+lounge ka ac off kar dein bijli ka bill boht aaya hai,valid,AC_OFF,AC_OFF,0.942,ACCEPTED,ok,correct
+ac rok do kamra thanda ho gaya hai,valid,AC_OFF,AC_OFF,0.910,REJECTED,number_missing,good_rejected
+ac band kar do subah ho gayi hai,valid,AC_OFF,AC_OFF,0.973,ACCEPTED,ok,correct
+air conditioner off karo khirki khol di hai,valid,AC_OFF,AC_OFF,0.968,ACCEPTED,ok,correct
+ac 24 par kar do,valid,AC_TEMP,AC_TEMP,0.982,ACCEPTED,ok,correct
+temperature 22 degree set kar dein ac ka,valid,AC_TEMP,AC_TEMP,0.992,ACCEPTED,ok,correct
+please set the ac to 26 degrees,valid,AC_TEMP,AC_TEMP,0.984,ACCEPTED,ok,correct
+ac ko 18 par rakho boht garmi hai,valid,AC_TEMP,AC_TEMP,0.885,ACCEPTED,ok,correct
+thandak 28 kar do zyada thanda ho gaya hai,valid,AC_TEMP,AC_TEMP,0.955,ACCEPTED,ok,correct
+bedroom ac 23 degree par chala do na,valid,AC_TEMP,AC_TEMP,0.969,ACCEPTED,ok,correct
+ac ka temperature 20 kar dein,valid,AC_TEMP,AC_TEMP,0.987,ACCEPTED,ok,correct
+"andar ka darja-e-hararat kitne par khara hai, zara naap kar batayein",valid,GET_TEMPERATURE,UNKNOWN,0.948,REJECTED,unknown_intent,good_rejected
+abhi temperature kya chal raha hai,valid,GET_TEMPERATURE,GET_TEMPERATURE,0.704,REJECTED,low_confidence,good_rejected
+"how hot has the lounge become since noon, give me the reading",valid,GET_TEMPERATURE,UNKNOWN,0.357,REJECTED,unknown_intent,good_rejected
+garmi ka paimana kya keh raha hai is kamre ke liye,valid,GET_TEMPERATURE,GET_TEMPERATURE,0.713,REJECTED,low_confidence,good_rejected
+temperature check kar ke bata dein,valid,GET_TEMPERATURE,GET_TEMPERATURE,0.879,ACCEPTED,ok,correct
+bahar kitni garmi hai aaj,valid,GET_TEMPERATURE,GET_TEMPERATURE,0.918,ACCEPTED,ok,correct
+"ghar ke tamam aalaat mein se kaun jaag raha hai aur kaun so raha hai, fehrist sunayein",valid,GET_STATUS,UNKNOWN,0.729,REJECTED,unknown_intent,good_rejected
+sab devices ki halat bata do,valid,GET_STATUS,GET_STATUS,0.982,ACCEPTED,ok,correct
+"give me a rundown of every gadget in the flat, which ones are running",valid,GET_STATUS,UNKNOWN,0.917,REJECTED,unknown_intent,good_rejected
+ghar ke system ki report do,valid,GET_STATUS,GET_STATUS,0.970,ACCEPTED,ok,correct
+abhi kya on hai batao,valid,GET_STATUS,GET_STATUS,0.951,REJECTED,unknown_words,good_rejected
+poora status bata dein zara,valid,GET_STATUS,GET_STATUS,0.875,REJECTED,unknown_words,good_rejected
+darwaza lock kar do raat ho gayi hai,valid,DOOR_LOCK,DOOR_LOCK,0.970,ACCEPTED,ok,correct
+main gate ko tala laga do,valid,DOOR_LOCK,DOOR_LOCK,0.586,REJECTED,low_confidence,good_rejected
+please lock the front door,valid,DOOR_LOCK,DOOR_LOCK,0.973,ACCEPTED,ok,correct
+sone se pehle darwaza band karke lock karo,valid,DOOR_LOCK,DOOR_LOCK,0.958,ACCEPTED,ok,correct
+door lock kar dein mehman chale gaye hain,valid,DOOR_LOCK,DOOR_LOCK,0.983,ACCEPTED,ok,correct
+pichla darwaza lock karo na,valid,DOOR_LOCK,DOOR_LOCK,0.964,ACCEPTED,ok,correct
+darwaza khol do tala hata kar,valid,DOOR_UNLOCK,DOOR_UNLOCK,0.989,ACCEPTED,ok,correct
+main gate unlock kar dein delivery wala aaya hai,valid,DOOR_UNLOCK,DOOR_UNLOCK,0.979,ACCEPTED,ok,correct
+"bahar mehman khare hain, samne wale darwaze ka tala khol dein un ke liye",valid,DOOR_UNLOCK,DOOR_UNLOCK,0.718,REJECTED,low_confidence,good_rejected
+lock khol do bahar jana hai,valid,DOOR_UNLOCK,DOOR_UNLOCK,0.980,ACCEPTED,ok,correct
+darwaze ka tala khol dein zara,valid,DOOR_UNLOCK,DOOR_UNLOCK,0.857,ACCEPTED,ok,correct
+door unlock karo na chabi andar reh gayi hai,valid,DOOR_UNLOCK,DOOR_UNLOCK,0.980,ACCEPTED,ok,correct
+"kal fajar se pehle uthna hai, alarm ki ghanti tayyar kar dein",valid,ALARM_ON,ALARM_ON,0.544,REJECTED,low_confidence,good_rejected
+alarm on kar dein kal jaldi uthna hai,valid,ALARM_ON,ALARM_ON,0.924,ACCEPTED,ok,correct
+"wake me before sunrise tomorrow, set the ringing clock for dawn",valid,ALARM_ON,UNKNOWN,0.784,REJECTED,unknown_intent,good_rejected
+fajr ke liye alarm laga do,valid,ALARM_ON,ALARM_ON,0.766,ACCEPTED,ok,correct
+alarm chala do na dair ho jayegi,valid,ALARM_ON,ALARM_ON,0.957,ACCEPTED,ok,correct
+kal office ke liye alarm set karo,valid,ALARM_ON,ALARM_ON,0.841,ACCEPTED,ok,correct
+"main bistar se uth chuka hoon, alarm ki cheekh band kar dein",valid,ALARM_OFF,ALARM_OFF,0.717,REJECTED,low_confidence,good_rejected
+please stop the alarm it is ringing,valid,ALARM_OFF,ALARM_OFF,0.965,ACCEPTED,ok,correct
+alarm off kar dein aaj chhutti hai,valid,ALARM_OFF,ALARM_OFF,0.979,ACCEPTED,ok,correct
+"kambal se bahar aa gaya hoon, woh subah wali ghanti chup kara dein",valid,ALARM_OFF,ALARM_OFF,0.583,REJECTED,low_confidence,good_rejected
+alarm rok do zara,valid,ALARM_OFF,ALARM_OFF,0.986,ACCEPTED,ok,correct
+alarm off karo aaj sona hai,valid,ALARM_OFF,ALARM_OFF,0.977,ACCEPTED,ok,correct
+"chai ke saath koi purani dhun chher dein, dil behal jayega",valid,MUSIC_PLAY,MUSIC_PLAY,0.455,REJECTED,unknown_words,good_rejected
+put on something melodic in the background while we talk,valid,MUSIC_PLAY,UNKNOWN,0.593,REJECTED,unknown_intent,good_rejected
+music chala dein mood acha ho jayega,valid,MUSIC_PLAY,MUSIC_PLAY,0.966,ACCEPTED,ok,correct
+"mehfil jami hai, koi naghma suna dein guzre zamane ka",valid,MUSIC_PLAY,MUSIC_PLAY,0.436,REJECTED,unknown_words,good_rejected
+gana laga do na bore ho raha hoon,valid,MUSIC_PLAY,MUSIC_PLAY,0.966,ACCEPTED,ok,correct
+halki si music on kar do,valid,MUSIC_PLAY,MUSIC_PLAY,0.915,ACCEPTED,ok,correct
+"call aa rahi hai, gaane ki awaaz filhaal rok dein",valid,MUSIC_STOP,MUSIC_STOP,0.961,REJECTED,unknown_words,good_rejected
+"that is enough tunes for now, silence the speaker please",valid,MUSIC_STOP,UNKNOWN,0.969,REJECTED,unknown_intent,good_rejected
+music off kar dein parhai karni hai,valid,MUSIC_STOP,MUSIC_STOP,0.951,ACCEPTED,ok,correct
+gana rok do zara awaaz zyada hai,valid,MUSIC_STOP,MUSIC_STOP,0.988,ACCEPTED,ok,correct
+music band karo sar dard ho raha hai,valid,MUSIC_STOP,MUSIC_STOP,0.976,ACCEPTED,ok,correct
+speaker par chalta gaana band kar dein,valid,MUSIC_STOP,MUSIC_STOP,0.913,ACCEPTED,ok,correct
+light on mat karo abhi andhera chahiye,negated,REJECT,LIGHT_ON,0.938,REJECTED,negation,correct_reject
+pankha band nahi karna garmi hai,negated,REJECT,FAN_OFF,0.804,REJECTED,negation,correct_reject
+ac nai chalana bill zyada aayega,negated,REJECT,AC_OFF,0.598,REJECTED,negation,correct_reject
+darwaza lock nhi karo mehman aane wale hain,negated,REJECT,DOOR_LOCK,0.969,REJECTED,negation,correct_reject
+gaana mt lagao parhai ho rahi hai,negated,REJECT,MUSIC_PLAY,0.983,REJECTED,negation,correct_reject
+"dont start the ceiling fan, the papers will fly everywhere",negated,REJECT,FAN_ON,0.860,REJECTED,negation,correct_reject
+"don't darken the room yet, i am still reading my notes",negated,REJECT,UNKNOWN,0.951,REJECTED,unknown_intent,correct_reject
+light na jalao film chal rahi hai,negated,REJECT,LIGHT_ON,0.947,REJECTED,negation,correct_reject
+fan na band karo hawa aa rahi hai,negated,REJECT,FAN_OFF,0.974,REJECTED,negation,correct_reject
+"ac ko mat jagana, khirki se thandi hawa aa rahi hai",negated,REJECT,AC_OFF,0.395,REJECTED,low_confidence,correct_reject
+alarm nahi lagana kal chhutti hai,negated,REJECT,ALARM_OFF,0.593,REJECTED,negation,correct_reject
+music nai chalana sar dard hai,negated,REJECT,MUSIC_PLAY,0.670,REJECTED,negation,correct_reject
+door unlock nhi karna raat hai,negated,REJECT,DOOR_UNLOCK,0.991,REJECTED,negation,correct_reject
+batti mt bujhao kaam kar raha hoon,negated,REJECT,LIGHT_OFF,0.907,REJECTED,negation,correct_reject
+"dont bolt the entrance yet, ammi is still outside",negated,REJECT,UNKNOWN,0.978,REJECTED,unknown_intent,correct_reject
+"don't put any songs on, the baby just fell asleep",negated,REJECT,MUSIC_PLAY,0.658,REJECTED,unknown_words,correct_reject
+pankha na roko kagaz sambhal liye hain,negated,REJECT,FAN_OFF,0.969,REJECTED,negation,correct_reject
+ac band mat karo garmi hai,negated,REJECT,AC_OFF,0.950,REJECTED,negation,correct_reject
+light off nahi karni mehman baithe hain,negated,REJECT,LIGHT_OFF,0.975,REJECTED,negation,correct_reject
+alarm nai band karna uthna hai,negated,REJECT,ALARM_OFF,0.958,REJECTED,negation,correct_reject
+fan speed nhi barhana thand hai,negated,REJECT,FAN_SPEED,0.902,REJECTED,number_missing,correct_reject
+gaana mt band karo acha lag raha hai,negated,REJECT,MUSIC_STOP,0.984,REJECTED,negation,correct_reject
+dont turn off the ac,negated,REJECT,AC_OFF,0.983,REJECTED,negation,correct_reject
+don't unlock the gate,negated,REJECT,DOOR_UNLOCK,0.987,REJECTED,negation,correct_reject
+darwaza na kholo bahar kutta hai,negated,REJECT,DOOR_UNLOCK,0.996,REJECTED,negation,correct_reject
+lamp mat jalao bacha so raha hai,negated,REJECT,LIGHT_ON,0.992,REJECTED,negation,correct_reject
+music nahi rokna party chal rahi hai,negated,REJECT,MUSIC_STOP,0.481,REJECTED,negation,correct_reject
+ac temperature nai badalna theek hai,negated,REJECT,AC_TEMP,0.553,REJECTED,number_missing,correct_reject
+pankha mt chalao dhool ur jayegi,negated,REJECT,FAN_ON,0.523,REJECTED,negation,correct_reject
+dont set the alarm tomorrow,negated,REJECT,ALARM_ON,0.983,REJECTED,negation,correct_reject
+aaj dopahar ke khane mein daal ke saath kya pakaya tha,unrelated,REJECT,UNKNOWN,0.959,REJECTED,unknown_intent,correct_reject
+mujhe boht bhook lagi hai,unrelated,REJECT,UNKNOWN,0.984,REJECTED,unknown_intent,correct_reject
+kal madrasay ki chhutti ka elaan hua hai ya nahi,unrelated,REJECT,UNKNOWN,0.987,REJECTED,unknown_intent,correct_reject
+cricket mein pakistan jeet gaya,unrelated,REJECT,UNKNOWN,0.970,REJECTED,unknown_intent,correct_reject
+meri ammi ka phone aaya tha,unrelated,REJECT,UNKNOWN,0.994,REJECTED,unknown_intent,correct_reject
+"meri chai pheeki reh gayi, cheeni ka dabba kahan rakha hai",unrelated,REJECT,UNKNOWN,0.992,REJECTED,unknown_intent,correct_reject
+aaj boht thak gaya hoon,unrelated,REJECT,UNKNOWN,0.768,REJECTED,unknown_intent,correct_reject
+shaam ko mandi se tamatar aur dhania lana yaad dilana,unrelated,REJECT,UNKNOWN,0.984,REJECTED,unknown_intent,correct_reject
+"ammi ne kal dopahar ke liye biryani ka plan banaya hai, saath raita bhi hoga",unrelated,REJECT,UNKNOWN,0.970,REJECTED,unknown_intent,correct_reject
+film boht achi thi,unrelated,REJECT,UNKNOWN,0.970,REJECTED,unknown_intent,correct_reject
+"aankhein bojhal ho rahi hain, thodi dair letna chahta hoon",unrelated,REJECT,UNKNOWN,0.975,REJECTED,unknown_intent,correct_reject
+"aasmaan par badal chhaye hain, baarish ka imkaan lagta hai",unrelated,REJECT,UNKNOWN,0.984,REJECTED,unknown_intent,correct_reject
+exam ki tayyari karni hai,unrelated,REJECT,UNKNOWN,0.970,REJECTED,unknown_intent,correct_reject
+"motorcycle ki tanki khaali honay wali hai, petrol bharwana padega",unrelated,REJECT,UNKNOWN,0.987,REJECTED,unknown_intent,correct_reject
+aaj ka din boht acha guzra,unrelated,REJECT,UNKNOWN,0.990,REJECTED,unknown_intent,correct_reject
+"nani jaan, koi purani lok katha suna dein sone se pehle",unrelated,REJECT,UNKNOWN,0.933,REJECTED,unknown_intent,correct_reject
+"jeb khaali ho gayi hai, mahina abhi baqi hai",unrelated,REJECT,UNKNOWN,0.987,REJECTED,unknown_intent,correct_reject
+kapre dhone hain kal,unrelated,REJECT,UNKNOWN,0.990,REJECTED,unknown_intent,correct_reject
+doctor ke paas jana hai,unrelated,REJECT,UNKNOWN,0.951,REJECTED,unknown_intent,correct_reject
+sir mein halka halka dard uth raha hai subah se,unrelated,REJECT,UNKNOWN,0.958,REJECTED,unknown_intent,correct_reject
+what is the capital of france,unrelated,REJECT,UNKNOWN,0.687,REJECTED,unknown_intent,correct_reject
+i love biryani very much,unrelated,REJECT,UNKNOWN,0.997,REJECTED,unknown_intent,correct_reject
+kal eid hai sab khush hain,unrelated,REJECT,UNKNOWN,0.844,REJECTED,unknown_intent,correct_reject
+"mobile charger se laga diya hai, battery bhar jayegi",unrelated,REJECT,UNKNOWN,0.894,REJECTED,unknown_intent,correct_reject
+"meri cycle ki chain phir utar gayi, kal mistri ko dikhana parega",unrelated,REJECT,UNKNOWN,0.987,REJECTED,unknown_intent,correct_reject
+aaj office mein boht kaam tha,unrelated,REJECT,UNKNOWN,0.985,REJECTED,unknown_intent,correct_reject
+mujhe nayi kitab chahiye,unrelated,REJECT,UNKNOWN,0.987,REJECTED,unknown_intent,correct_reject
+safar boht lamba tha,unrelated,REJECT,UNKNOWN,0.991,REJECTED,unknown_intent,correct_reject
+khana boht mazay ka tha,unrelated,REJECT,UNKNOWN,0.993,REJECTED,unknown_intent,correct_reject
+"aap ka isme-girami kya hai, taaruf karayein",unrelated,REJECT,UNKNOWN,0.991,REJECTED,unknown_intent,correct_reject
+"bethak ki batti jala dein, saath hi pankhe ko bhi rok dein",multi,REJECT,LIGHT_OFF,0.371,REJECTED,multi_command,correct_reject
+thandi hawa ka bandobast karein aur koi dhun bhi chher dein,multi,REJECT,UNKNOWN,0.388,REJECTED,unknown_intent,correct_reject
+darwaze ka tala band karein phir kamre ki roshni bujha dein,multi,REJECT,LIGHT_OFF,0.623,REJECTED,low_confidence,correct_reject
+"pankha ghuma dein, mehfil ke liye gaana bhi laga dein",multi,REJECT,MUSIC_PLAY,0.518,REJECTED,multi_command,correct_reject
+roshni khatam kar dein and get the ceiling fan moving,multi,REJECT,FAN_ON,0.307,REJECTED,low_confidence,correct_reject
+alarm lagao aur ac 24 par kar do,multi,REJECT,AC_TEMP,0.806,REJECTED,multi_command,correct_reject
+pankha tez karo aur light jalao,multi,REJECT,LIGHT_ON,0.301,REJECTED,multi_command,correct_reject
+music band karo phir darwaza unlock karo,multi,REJECT,DOOR_UNLOCK,0.452,REJECTED,multi_command,correct_reject
+ac off karo aur fan chala do,multi,REJECT,AC_OFF,0.169,REJECTED,multi_command,correct_reject
+"batti jalao, alarm bhi laga do",multi,REJECT,ALARM_ON,0.606,REJECTED,multi_command,correct_reject
+door lock karo and switch off the light,multi,REJECT,LIGHT_OFF,0.430,REJECTED,multi_command,correct_reject
+gaana lagao aur pankha speed 3 karo,multi,REJECT,FAN_SPEED,0.779,REJECTED,multi_command,correct_reject
+light on karo phir ac band kar do,multi,REJECT,AC_OFF,0.305,REJECTED,multi_command,correct_reject
+fan band karo aur music rok do,multi,REJECT,FAN_OFF,0.497,REJECTED,multi_command,correct_reject
+alarm band karo aur light on karo,multi,REJECT,ALARM_OFF,0.478,REJECTED,multi_command,correct_reject
+ac 22 par karo aur darwaza lock karo,multi,REJECT,AC_TEMP,0.635,REJECTED,multi_command,correct_reject
+lamp bujhao phir fan on karo,multi,REJECT,FAN_ON,0.275,REJECTED,multi_command,correct_reject
+"music chalao, light band kar do",multi,REJECT,MUSIC_STOP,0.463,REJECTED,multi_command,correct_reject
+pankha chala do and lock the door,multi,REJECT,DOOR_LOCK,0.425,REJECTED,multi_command,correct_reject
+temperature batao aur status bhi do,multi,REJECT,GET_STATUS,0.417,REJECTED,unknown_words,correct_reject
+ac 240 par kar do,number,REJECT,AC_TEMP,0.982,REJECTED,number_out_of_range,correct_reject
+ac ka temperature 10 kar dein,number,REJECT,AC_TEMP,0.987,REJECTED,number_out_of_range,correct_reject
+ac ko 35 degree par rakho,number,REJECT,AC_TEMP,0.984,REJECTED,number_out_of_range,correct_reject
+temperature 0 kar do ac ka,number,REJECT,AC_TEMP,0.979,REJECTED,number_out_of_range,correct_reject
+ac 100 par set karo,number,REJECT,AC_TEMP,0.986,REJECTED,number_out_of_range,correct_reject
+ac 15 degree par chala do,number,REJECT,AC_TEMP,0.978,REJECTED,number_out_of_range,correct_reject
+thandak 31 kar do ac ki,number,REJECT,AC_TEMP,0.988,REJECTED,number_out_of_range,correct_reject
+fan ki speed 9 karo,number,REJECT,FAN_SPEED,0.977,REJECTED,number_out_of_range,correct_reject
+pankhe ko speed 0 wale darje par atka dein,number,REJECT,FAN_SPEED,0.989,REJECTED,number_out_of_range,correct_reject
+fan ko speed 10 do,number,REJECT,FAN_SPEED,0.976,REJECTED,number_out_of_range,correct_reject
+pankha 7 number par chala do,number,REJECT,FAN_SPEED,0.911,REJECTED,number_out_of_range,correct_reject
+speed 6 kar do fan ki,number,REJECT,FAN_SPEED,0.978,REJECTED,number_out_of_range,correct_reject
+ac ki thandak apni marzi ke darje par tay kar dein,number,REJECT,AC_TEMP,0.895,REJECTED,number_missing,correct_reject
+fan ki speed set karo,number,REJECT,FAN_SPEED,0.937,REJECTED,number_missing,correct_reject
+ac temperature adjust kar dein,number,REJECT,AC_TEMP,0.527,REJECTED,number_missing,correct_reject
+pankhe ki speed change karo,number,REJECT,FAN_SPEED,0.988,REJECTED,number_missing,correct_reject
+darja-e-hararat jo dil chahe wahi bandh dein ac ke liye,number,REJECT,UNKNOWN,0.293,REJECTED,unknown_intent,correct_reject
+speed set karo fan ki,number,REJECT,FAN_SPEED,0.944,REJECTED,number_missing,correct_reject
+ac ki thandak set kar dein,number,REJECT,AC_TEMP,0.966,REJECTED,number_missing,correct_reject
+fan speed change kar do,number,REJECT,FAN_SPEED,0.792,REJECTED,number_missing,correct_reject

@@ -1,0 +1,1002 @@
+[
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "andhera ho gaya hai, lounge wali batti jala do"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "kitchen mein andhera hai, wahan ki light on kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "mehmaan khane wale kone ka lamp roshan kar dein, dastakhat parhne hain"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "zara porch wali light jala do na"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "mehman aa gaye hain, bulb on kar do na"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "turn the hall light on for a minute"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_ON",
+  "text": "study room ki batti on karo, homework karna hai"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_OFF",
+  "text": "so raha hoon, kamre ki light band kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_OFF",
+  "text": "lounge wali batti bujha dein, tv dekhna hai"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_OFF",
+  "text": "switch off the kitchen light please"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_OFF",
+  "text": "porch ki light off karo na"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_OFF",
+  "text": "din nikal aya hai, bulb band kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "LIGHT_OFF",
+  "text": "turn off the bedroom lamp, neend aa rahi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "pasina aa raha hai, chhat wala pankha ghuma dein zara"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "bedroom wala fan on kar do na"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "hawa band hai, ceiling fan start karo"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "please turn the fan on, paseena aa raha hai"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "lounge ka pankha on karo na"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "bachon ke kamre mein fan chala do"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_ON",
+  "text": "switch the fan on, khana kha rahe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_OFF",
+  "text": "hawa se kagaz urh rahe hain, pankha rok dein"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_OFF",
+  "text": "bedroom ka fan off kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_OFF",
+  "text": "turn off the ceiling fan please"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_OFF",
+  "text": "pankha band karo na, kagaz ur rahe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_OFF",
+  "text": "switch the lounge fan off, bahar ja rahe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_OFF",
+  "text": "fan rok do, awaaz bohat hai"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_SPEED",
+  "text": "pankha tez karo, speed 4 kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_SPEED",
+  "text": "fan ki speed 2 par kar dein, hawa zyada hai"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_SPEED",
+  "text": "set the fan speed to 5, bohat garmi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_SPEED",
+  "text": "pankhe ki raftaar 3 kar do na"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_SPEED",
+  "text": "bedroom fan speed 1 par rakho"
+ },
+ {
+  "category": "valid",
+  "expected": "FAN_SPEED",
+  "text": "fan ko speed 4 par chalao"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_ON",
+  "text": "air conditioner chala dein, dupahar ki tapish barh gayi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_ON",
+  "text": "lounge ka air conditioner on kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_ON",
+  "text": "turn the ac on please, mehman baithe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_ON",
+  "text": "ac start karo na, bohat garmi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_ON",
+  "text": "bedroom mein ac on karo, sona hai"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_ON",
+  "text": "switch on the air conditioner, paseena aa raha hai"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_OFF",
+  "text": "thand ho gayi hai, ac band kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_OFF",
+  "text": "lounge ka ac off kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_OFF",
+  "text": "turn off the air conditioner please"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_OFF",
+  "text": "ac band karo na, bijli ka bill bohat aya hai"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_OFF",
+  "text": "bedroom wala ac rok do"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_OFF",
+  "text": "switch the ac off, bahar nikal rahe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "ac ka temperature 24 degree kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "kamra zyada thanda hai, ac 27 par set karo"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "set the ac temperature to 22"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "ac ko 25 degree par rakho na"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "raat ke liye ac 26 par kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "lounge ac temperature 23 kar do, mehman hain"
+ },
+ {
+  "category": "valid",
+  "expected": "AC_TEMP",
+  "text": "ac 20 degree par chalao, bohat garmi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_TEMPERATURE",
+  "text": "kamre mein is waqt kitni garmi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_TEMPERATURE",
+  "text": "thermometer dekh kar bataein kamre mein kitni garmi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_TEMPERATURE",
+  "text": "how warm is it inside at this moment"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_TEMPERATURE",
+  "text": "bahar kitna temperature hai aaj"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_TEMPERATURE",
+  "text": "zara batao kamra kitna garam hai"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_TEMPERATURE",
+  "text": "temperature kitna chal raha hai"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "batao is waqt kya kya on hai"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "ghar ke devices ki halat bata do"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "give me a rundown of every device in the house"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "light fan ac sab ka status batao"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "saare aalaat ki mojooda surat-e-haal bata dein"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "kaun kaun si cheez chal rahi hai abhi"
+ },
+ {
+  "category": "valid",
+  "expected": "GET_STATUS",
+  "text": "check karke bataein kaunsi cheez chal rahi hai aur kaunsi band"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_LOCK",
+  "text": "raat ho gayi hai, main darwaza lock kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_LOCK",
+  "text": "gate par tala laga do na"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_LOCK",
+  "text": "raat ho gayi hai, samne wale darwaze par tala laga dein"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_LOCK",
+  "text": "bachay so gaye hain, darwaza band karke lock karo"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_LOCK",
+  "text": "porch wala door lock kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_LOCK",
+  "text": "bahar ja raha hoon, darwaze ko tala lagao"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_UNLOCK",
+  "text": "mehman aa gaye hain, darwaza unlock kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_UNLOCK",
+  "text": "front door ka lock khol do"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_UNLOCK",
+  "text": "unlock the main door please"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_UNLOCK",
+  "text": "gate ka tala khol dein, gaari nikalni hai"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_UNLOCK",
+  "text": "darwaza kholo, main bahar khara hoon"
+ },
+ {
+  "category": "valid",
+  "expected": "DOOR_UNLOCK",
+  "text": "porch door unlock karo, saman lana hai"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_ON",
+  "text": "fajr se pehle uthna hai, ghanti wala alarm set kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_ON",
+  "text": "kal ke liye alarm on kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_ON",
+  "text": "set the alarm for tomorrow morning"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_ON",
+  "text": "alarm start karo, yaad dilana hai"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_ON",
+  "text": "raat ko alarm laga dein"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_ON",
+  "text": "please switch the alarm on"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_OFF",
+  "text": "main jaag chuka hoon, alarm ki ghanti band kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_OFF",
+  "text": "subah wala alarm off kar dein"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_OFF",
+  "text": "silence that morning alarm, i am already awake"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_OFF",
+  "text": "alarm rok do, awaaz tang kar rahi hai"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_OFF",
+  "text": "kal chhutti hai, alarm band karo"
+ },
+ {
+  "category": "valid",
+  "expected": "ALARM_OFF",
+  "text": "switch off the alarm"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_PLAY",
+  "text": "kuch acha sa gaana chala do"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_PLAY",
+  "text": "music laga do, khana kha rahe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_PLAY",
+  "text": "kuch purane gaane laga dein, chai ke saath sunte hain"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_PLAY",
+  "text": "purane gaane chalao zara"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_PLAY",
+  "text": "lounge mein music on kar do"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_PLAY",
+  "text": "gana sunao koi acha sa"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_STOP",
+  "text": "call aa rahi hai, gaana rok dein zara"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_STOP",
+  "text": "music rok do please"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_STOP",
+  "text": "stop the music, bachay so rahe hain"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_STOP",
+  "text": "gana off karo, sar dard hai"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_STOP",
+  "text": "music band kar dein, namaz ka waqt hai"
+ },
+ {
+  "category": "valid",
+  "expected": "MUSIC_STOP",
+  "text": "switch off the music"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "abhi batti mat jalana, aankhein band ki hui hain"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "pankha chalta rehne do, band mat karna"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "ac mat chalao, thand hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "darwaza lock mat karo abhi"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "kal ke liye alarm mat lagana, chhutti hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "gaana mat chalao, sar dard hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "light band nahi karni, parhai ho rahi hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "fan off nahi karo"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "ac ka darja-e-hararat tabdeel nahi karna"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "darwaze ka tala nhi kholna, bahar shor hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "gaana chalne do, music band nahi karna"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "batti nai jalani, mombatti hi kaafi hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "pankha nai band karna"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "ac nai chalana aaj"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "alarm nai lagana kal, der tak sona hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "light nhi bujhani"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "fan speed nhi barhani"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "darwaza nhi kholna, hawa bohat tez hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "gaana nhi rokna"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "light on mt karo"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "pankha mt chalao"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "ac mt band karo"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "alarm mt lagao, ghari pehle se set hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "dont switch the lamp on, the baby is sleeping"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "don't turn the ceiling fan off, it is too warm"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "do not put the lock on the gate just yet"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "batti na jalao, film chal rahi hai"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "pankha na band karo"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "ac na chalao aaj raat"
+ },
+ {
+  "category": "negated",
+  "expected": "REJECT",
+  "text": "darwaza na kholo, bahar koi hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "aaj nashtay mein paratha bana tha"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "pait mein choohay dorh rahe hain, khana kab milega"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "kal madrasay ki chhutti hogi ya nahi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "badal garaj rahe hain, barsaat kab shuru hogi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "mera purana dost agle haftay sheher aa raha hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "chai pheeki lag rahi hai, cheeni shayad kam par gayi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "daftar ki meeting teen ghantay chali aaj"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "subah se sir mein dard hai, thodi dair araam karna hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "cricket match kis ne jeeta"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "meri neeli wali kitab mez par thi, kahan gayi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "kal sabzi mandi se tamatar lane hain"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "ammi ne khana bana liya"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "sar mein dard hai, dawa kha li hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "train kitne baje ayegi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "aaj ka din khatam hi nahi ho raha tha"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "mere jootay kahan hain"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "homework kar liya tum ne"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "mausam aaj khushgawar hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "gala khushk ho raha hai, paani chahiye"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "gaari mein petrol kam hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "kal imtihan hai, tayyari karni hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "dost ko phone karna hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "aaj bijli ka bill aya hai"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "bachon ko ek purani kahani suna dein"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "biryani mein mirchi bohat tez thi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "subah jaldi uthna hai mujhe"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "mere paise khatam ho gaye"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "bachay gali mein cricket khel rahe hain"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "saara din bhaag dorh mein guzra, thakan ho gayi"
+ },
+ {
+  "category": "unrelated",
+  "expected": "REJECT",
+  "text": "kal gaon jana hai"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "light on karo aur pankha chala do"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "ac band karo aur light bujha do"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "darwaza lock karo phir alarm laga do"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "gaana chalao aur fan speed 3 karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "batti bujha dein aur air conditioner chala dein"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "pankha band karo aur darwaza unlock karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "music stop karo phir light on karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "ac temperature 24 karo aur fan band karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "alarm off karo aur light jala do"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "door lock karo and music play karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "fan on karo aur ac chalao"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "light band karo phir gaana lagao"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "ac off karo, pankha speed 2 karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "darwaze ka tala khol dein aur alarm ki ghanti band kar dein"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "batti jalao aur music chalao"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "fan rok do aur ac temperature 26 karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "light on karo phir darwaza lock karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "gaana band karo aur pankha chalao"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "alarm lagao aur light off karo"
+ },
+ {
+  "category": "multi",
+  "expected": "REJECT",
+  "text": "ac chalao and fan off karo"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac ko 99 degree par kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac ka temperature 10 degree kar do"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "air conditioner 40 par set kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac temperature 15 kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac ka temperature 32 degree rakhein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac temperature 0 kar do"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "set the ac temperature to 100"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "pankhe ki raftaar 12 number par kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "fan ki speed 0 number par rakhein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "fan speed 6 kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "pankhe ki raftaar 10 kar do"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "set the fan speed to 7"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac ka darja set kar dein, number main baad mein bataunga"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "fan ki speed barha do"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "pankhe ki raftaar thodi kam kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac temperature kam kar do"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "fan speed tez kar do"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac ko khoob thanda kar dein"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "pankha speed par chalao"
+ },
+ {
+  "category": "number",
+  "expected": "REJECT",
+  "text": "ac degree set karo"
+ }
+]
