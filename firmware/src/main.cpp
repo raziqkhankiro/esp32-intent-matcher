@@ -46,6 +46,9 @@ struct State {
 static float threshold = INTENT_THRESHOLD;
 static bool fs_ok = false;
 static bool unlock_pending = false;
+static int suggest_intent = -1;      // did-you-mean pending intent
+static int suggest_number = -1;
+static uint32_t suggest_deadline = 0;
 static uint32_t unlock_deadline = 0;
 static const char* LOG_PATH = "/log.csv";
 static const size_t LOG_MAX_BYTES = 512 * 1024;
@@ -171,6 +174,18 @@ static void handle_command(const std::string& text) {
                   INTENT_NAMES[r.intent], r.confidence, r.margin,
                   r.known_ratio, intent_reason_name(r.reason), threshold);
     log_result(text, r, "none");
+    // Did-you-mean: only for near-miss confidence rejects, never for
+    // safety guards (negation/multi/number/question). Nothing runs
+    // unless the user answers haan/yes within 15 seconds.
+    if ((r.reason == REASON_LOW_CONFIDENCE || r.reason == REASON_LOW_MARGIN) &&
+        r.intent < 16 && r.confidence >= 0.45f) {
+      suggest_intent = r.intent;
+      suggest_number = intent_number(text);
+      suggest_deadline = millis() + 15000;
+      Serial.printf("{\"suggestion\":\"%s\",\"result\":\"kya matlab %s tha? "
+                    "haan likho to chala dunga, warna kuch nahi hoga\"}\n",
+                    INTENT_NAMES[r.intent], INTENT_NAMES[r.intent]);
+    }
   }
 }
 
@@ -182,6 +197,7 @@ static void print_help() {
   Serial.println("     mujhe bhook lagi hai   (ye reject hoga, function call nahi hoga)");
   Serial.println("Cmd: demo | help | status | threshold 0.80 | temp 31.5 | log | log clear");
   Serial.println("Door unlock: LED only, needs 'confirm' within 10s. No real lock.");
+  Serial.println("Near-miss reject par suggestion aayegi, 'haan' likhne se chalegi.");
 }
 
 void setup() {
@@ -210,6 +226,26 @@ void loop() {
   if (start == std::string::npos) return;
   line = line.substr(start);
 
+  if (suggest_intent >= 0) {
+    int si = suggest_intent, sn = suggest_number;
+    suggest_intent = -1;
+    if ((line == "haan" || line == "han" || line == "yes" || line == "ji") &&
+        (int32_t)(millis() - suggest_deadline) < 0) {
+      if (si == 11) {  // unlock still needs its own confirm step
+        unlock_pending = true;
+        unlock_deadline = millis() + 10000;
+        Serial.println("{\"result\":\"CONFIRM REQUIRED - type confirm "
+                       "within 10s, LED only, no real lock\"}");
+      } else {
+        dispatch(si, sn);
+        IntentResult ok{si, 1.0f, 1.0f, 1.0f, true, REASON_OK};
+        log_result("haan (suggestion)", ok, INTENT_NAMES[si]);
+      }
+      return;
+    }
+    Serial.println("{\"result\":\"suggestion cancelled\"}");
+    if (line == "nahi" || line == "no") return;
+  }
   if (unlock_pending && line != "confirm") {
     unlock_pending = false;
     Serial.println("{\"result\":\"unlock cancelled - no confirm\"}");
