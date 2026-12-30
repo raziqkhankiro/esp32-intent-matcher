@@ -28,6 +28,20 @@ Chrome/Edge mein https://espressif.github.io/esptool-js/ kholo,
 Connect karo, file add karke address `0x0` do, Program dabao.
 (USB serial browser se sirf desktop Chrome/Edge par chalta hai.)
 
+## Konsa USB port?
+
+ESP32-S3 N16R8 boardon par aam tor par do USB port hote hain:
+**USB** (native USB-OTG, GPIO19/20) aur **UART** (CP2102/CH340 chip
+wala). Is firmware mein `ARDUINO_USB_CDC_ON_BOOT=1` laga hai, yani
+Serial **native USB walay port** se aayega, board COM/ttyACM ban kar
+nazar aayega. Flash bhi usi port se ho sakta hai (BOOT dabaye rakho,
+RESET dabao, BOOT chhodo, phir flash karo).
+
+Agar tumhara board sirf UART port se connect hota hai aur Serial
+khamosh hai, to `firmware/platformio.ini` mein se
+`-DARDUINO_USB_CDC_ON_BOOT=1` aur `-DARDUINO_USB_MODE=1` wali lines
+hata kar dobara build karo, phir Serial UART port se aayega.
+
 ## Flash ke baad
 
 1. Serial monitor 115200 baud par kholo (Arduino IDE, PuTTY, ya

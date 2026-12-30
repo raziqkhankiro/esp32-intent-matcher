@@ -58,3 +58,28 @@ wala code nahi badla, aur koi V8 test nahi chalaya gaya:
 Size ab: flash 365,765 bytes, static RAM 19,920 bytes (LittleFS
 shamil). Board ki asal speed/heap abhi nahi napi gayi, board par
 `demo` chalne ke baad pata chalegi.
+
+## V7 ke baad bug fixes (2026-12-30, Sahi ki report par)
+
+Ye blind test nahi hai, sirf regression hai (`tests/regression_bugs.py`,
+19/19 pass). Shartein waisi hi hain: sahi >= 85, ghalat = 0, asli
+users ke jumlon par.
+
+1. Sawal/past tense action nahi chalata: "darwaza kab unlock hua" aur
+   "light off karna bhool gaya" ab `question_past` wajah se reject.
+   Wajah walay jumle phir bhi chalte hain: "main jag gaya hoon, alarm
+   band karo". Temperature/status poochna exempt hai.
+2. Minus aur decimal reject: "fan speed -3" aur "ac 24.5" ab
+   `invalid_number`, chup chaap 3 ya 24 nahi bante.
+3. `intent_number()` mein 3 digit ki limit, lambi digit run overflow
+   ki bajaye out-of-range reject hoti hai.
+4. `platformio.ini` mein native USB CDC on boot, port ki tafseel
+   `FLASH_STEPS.md` mein.
+5. Merged .bin: connector sirf text files upload karta hai, binary
+   repo/Releases mein us rasta se nahi ja sakti. .bin chat mein aur
+   bundle zip mein milti hai; repo se source build karke bhi ban jati hai.
+6. Test jumle asli users se: kit tayyar hai (`HUMAN_CALIBRATION.md`),
+   jumle aana baqi hain. Bug regression tests jod diye gaye hain.
+7. Board par inference_us/free heap: abhi nahi napa gaya, board Sahi
+   ke paas hai. `demo` ka output aane par yahan asal number likha
+   jayega, andaza nahi.

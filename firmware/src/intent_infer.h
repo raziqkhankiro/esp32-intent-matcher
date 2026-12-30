@@ -5,6 +5,8 @@
 //   two commands in one sentence                  -> reject (no half-run)
 //   number missing / out of range                 -> reject
 //   UNKNOWN intent, low confidence/margin/known   -> reject
+//   question / past tense without an imperative   -> reject
+//   minus / decimal / overlong numbers            -> reject
 #pragma once
 #include <cmath>
 #include <cstring>
@@ -22,13 +24,16 @@ enum IntentReason {
   REASON_NUMBER_MISSING,
   REASON_NUMBER_OUT_OF_RANGE,
   REASON_MULTI_COMMAND,
+  REASON_QUESTION_PAST,
+  REASON_INVALID_NUMBER,
 };
 
 static inline const char* intent_reason_name(int r) {
   static const char* names[] = {"ok", "low_confidence", "unknown_words",
                                 "low_margin", "negation", "unknown_intent",
                                 "number_missing", "number_out_of_range",
-                                "multi_command"};
+                                "multi_command", "question_past",
+                                "invalid_number"};
   return names[r];
 }
 
@@ -191,16 +196,67 @@ static inline bool intent_object_present(const char* name,
 
 // First integer in the command (slot value), or -1. Extracted by code,
 // never by the model.
+// First integer in the text, or -1. At most 3 digits are accumulated;
+// a longer digit run returns 10000 (out of every valid range) instead
+// of overflowing int. Minus/decimal forms are rejected separately by
+// intent_has_invalid_number() before this value is trusted.
 static inline int intent_number(const std::string& text) {
   for (size_t i = 0; i < text.size(); i++) {
     if (text[i] >= '0' && text[i] <= '9') {
-      int value = 0;
-      while (i < text.size() && text[i] >= '0' && text[i] <= '9')
-        value = value * 10 + (text[i++] - '0');
-      return value;
+      int value = 0, digits = 0;
+      while (i < text.size() && text[i] >= '0' && text[i] <= '9') {
+        if (digits < 3) value = value * 10 + (text[i] - '0');
+        digits++;
+        i++;
+      }
+      return digits > 3 ? 10000 : value;
     }
   }
   return -1;
+}
+
+// "-3" must not silently become 3, and "24.5" must not become 24:
+// a minus sign or a decimal point touching a digit invalidates the
+// number entirely.
+static inline bool intent_has_invalid_number(const std::string& text) {
+  for (size_t i = 0; i < text.size(); i++) {
+    bool digit = text[i] >= '0' && text[i] <= '9';
+    if (text[i] == '-' && i + 1 < text.size() &&
+        text[i + 1] >= '0' && text[i + 1] <= '9')
+      return true;
+    if (text[i] == '.' && i > 0 && i + 1 < text.size() &&
+        text[i - 1] >= '0' && text[i - 1] <= '9' &&
+        text[i + 1] >= '0' && text[i + 1] <= '9')
+      return true;
+    (void)digit;
+  }
+  return false;
+}
+
+// Questions and past-tense statements must not run actions:
+// "darwaza kab unlock hua" and "light off karna bhool gaya" are not
+// commands. A question/past marker rejects UNLESS a real imperative
+// is also present, so reason clauses still work: "main jag gaya hoon,
+// alarm band karo" runs. Information intents (temperature/status)
+// are exempt - asking is their whole job.
+static inline bool intent_is_question_past(const char* name,
+                                           const std::vector<std::string>& words) {
+  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
+    return false;
+  static const char* markers[] = {"kab", "hua", "hui", "gaya", "gayi",
+                                  "chuka", "chuki", "bhool", "tha", "thi",
+                                  "when", "was", "were", "forgot", "did"};
+  static const char* imperatives[] = {"karo", "kar", "dein", "do", "jalao",
+                                      "bujhao", "chalao", "roko", "rok",
+                                      "kholo", "lagao", "sunao", "batao",
+                                      "rakho", "please"};
+  bool marker = false, imperative = false;
+  for (auto& w : words) {
+    if (in_list(w, markers, sizeof(markers) / sizeof(markers[0]))) marker = true;
+    if (in_list(w, imperatives, sizeof(imperatives) / sizeof(imperatives[0])))
+      imperative = true;
+  }
+  return marker && !imperative;
 }
 
 static inline IntentResult intent_match(const std::string& text,
@@ -275,10 +331,15 @@ static inline IntentResult intent_match(const std::string& text,
       temp_word = true;
     if (w == "ac" || w == "conditioner") ac_word = true;
     if (w == "on" || w == "chalao" || w == "chala" || w == "start" ||
-        w == "shuru")
-      on_word = true;
+        w == "shuru" || w == "rok" || w == "roko" || w == "band" ||
+        w == "off")
+      on_word = true;  // explicit on OR off verb: not a temp request
   }
-  if (temp_word && ac_word && number < 0 && !on_word) {
+  if (intent_has_invalid_number(text)) {
+    r.reason = REASON_INVALID_NUMBER;
+  } else if (intent_is_question_past(name, words)) {
+    r.reason = REASON_QUESTION_PAST;
+  } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {
     r.reason = REASON_NUMBER_MISSING;
