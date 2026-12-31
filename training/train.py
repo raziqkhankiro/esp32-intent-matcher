@@ -261,8 +261,9 @@ def make_dataset(per_intent=1200):
     # a "ke liye" purpose clause (0.758). Purpose augmentation failed
     # at 08:14/10:14 because the threshold was then pinned high by
     # the attribution-question OOD driver (0.774), fixed at 12:14.
-    # Now retry: prepend "{purpose} ke liye" to 25% of ON-intent (18% at
-    # 18:14 run gave gap 0.451; 19:14 run tests 25%)
+    # Now retry: prepend "{purpose} ke liye" to 32% of ON-intent (18% at
+    # 18:14 run gave gap 0.451; 25% at 19:14 gave gap 0.501;
+    # 20:14 run tests 32%)
     # examples in place (dataset size unchanged). The calib phrase
     # itself is NOT trained ("thandak" deliberately excluded for
     # AC_ON). Separate RNG so the main dataset/teacher sequence and
@@ -277,7 +278,7 @@ def make_dataset(per_intent=1200):
     }
     for i, (text, ci) in enumerate(data):
         name = INTENT_NAMES[ci]
-        if name in purposes and r3.random() < 0.25:
+        if name in purposes and r3.random() < 0.32:
             p = purposes[name][r3.integers(0, len(purposes[name]))]
             data[i] = (f"{p} ke liye {text}", ci)
     rng.shuffle(data)

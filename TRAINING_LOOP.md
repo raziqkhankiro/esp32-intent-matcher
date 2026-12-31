@@ -18,17 +18,21 @@ mein ye file update karo.
   subwords (256 buckets x24) + hidden 80. Params 27,953 INT8.
 - Training: teacher (48/192) distillation, hard negatives (negated,
   question, past, two-command as UNKNOWN), typo augmentation 12%,
-  context clauses 45%, per-intent 1200, dataset 23,400,
+  context clauses 45%, per-intent 1200, dataset 23,800,
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 19:14 run, seed
-  127, student epochs 160, purpose-clause augmentation 25% ke saath):
+- Calibration (INT8 shipped model par, 2026-12-31 20:14 run, seed
+  113, student epochs 160, purpose-clause augmentation 32% ke saath):
   threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.501 (min valid conf 0.853, sab se ooncha
-  guard-passing OOD 0.352); purana best (18:14 run, purpose 18%)
-  gap 0.451 tha (0.851 / 0.401). Balanced margin 0.151 -> 0.153.
+  Separation gap 0.872 (min valid conf 0.872, guard-passing OOD
+  koi nahi - max_ood 0.000; saari 40 OOD phrases UNKNOWN ya
+  unknown-words guard se reject); purana best (19:14 run, purpose
+  25%) gap 0.501 tha (0.853 / 0.352). Balanced margin 0.153 ->
+  0.172, selection score 64.28 -> 64.39. Note: gap ka bara hissa
+  guard-passing OOD ke khatm hone se hai, raw OOD conf kuch
+  phrases par ooncha hai lekin guard rokta hai.
   Selection balanced margin + 0.25*gap tie-break par hai.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
@@ -341,3 +345,26 @@ mein ye file update karo.
   output (inference_us/free heap) ya asli users ke jumle; model
   side par purpose rate 25% -> 32% check karna, ya sequence
   feature / ensemble.
+- 2026-12-31 20:14 PKT run: purpose-clause rate 25% -> 32%
+  (ON intents, calib phrase train nahi ki). Subset seeds
+  43/61/113/127: sab 64/64, wrong 0, unrelated 0/40, reg_pos 5/5,
+  threshold 0.70. Gaps 0.841/0.548/0.872/0.872, min_valid 0.841/
+  0.859/0.872/0.872, max_ood 0.000/0.312/0.000/0.000. Chosen seed
+  113, score 64.39 (purana best 64.28), gap 0.501 -> 0.872,
+  min_valid 0.853 -> 0.872, guard-passing OOD ab koi nahi (pehle
+  max 0.352), balanced margin 0.153 -> 0.172 - har pehlu barabar
+  ya behtar, asal behtari mani. Host check: saari 40 OOD phrases
+  UNKNOWN ya unknown-words guard se reject (kuch raw conf ooncha
+  hai, masalan battery/petrol GET_TEMPERATURE 0.98/0.97 lekin
+  known-ratio guard rokta hai - ye guard par inhisaar note karne
+  wali baat hai). Regression 19/19 pass. Firmware compile OK:
+  flash 374,345 B, static RAM 19,832 B. Merged bin (0x0) aur bundle
+  zip goal files mein refresh hue. GitHub snapshot push is run mein
+  try kiya; natija sync record se confirm hoga. Sahi ko behtari ka
+  message bheja (asal behtari hai, numbers ke saath). Calibration
+  final pass nahi hai; 85 wali shart waisi ki waisi hai, final test
+  asli users ke naye jumlon par hoga. Agla idea: board demo output
+  (inference_us/free heap) ya asli users ke jumle; model side par
+  purpose rate 32% -> 40% check karna, ya unknown-words guard par
+  inhisaar kam karna (battery/petrol type OOD hard negatives), ya
+  sequence feature / ensemble.
