@@ -1,0 +1,126 @@
+# Training loop state
+
+Sahi ka hukm (2026-12-30): is model ko train karte rehna, aur best
+karte rehna. Schedule: cron `esp32-intent-training-6h` har 1 ghante.
+Run ruk jaye to agla run yahin se uthaye ga, is liye har run ke akhir
+mein ye file update karo.
+
+## Rules (Sahi ke, badalna nahi)
+- 85/100 correct wali shart kam nahi hogi. Wrong function 0/200.
+- V8 ya koi final test AI ke likhe jumlon par nahi. Final test sirf
+  asli users ke naye jumlon par (HUMAN_CALIBRATION.md).
+- Door lock asli lock se nahi judega. LED + confirm hi rahega.
+- Har change ke baad: regression_bugs.py, calibration, firmware
+  compile, merged bin, GitHub push, bundle zip.
+
+## Current best
+- Architecture: vocab 768 (696 real) x24 embedding + char-trigram
+  subwords (256 buckets x24) + hidden 80. Params 27,953 INT8.
+- Training: teacher (48/192) distillation, hard negatives (negated,
+  question, past, two-command as UNKNOWN), typo augmentation 12%,
+  context clauses 45%, per-intent 1200, dataset 23,400,
+  number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
+  dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
+  (2026-12-31, calib phrases train nahi keen).
+- Calibration (INT8 shipped model par, 2026-12-31 09:14 run, seed 11,
+  10-seed sweep): threshold 0.78, 63/64 correct accepted, 0 wrong,
+  0/40 unrelated accepted, INT8 argmax accuracy 100%.
+  Regression 19/19 pass. "temperature dekh lo" conf 0.983 accepted,
+  "ac ko 24 par chalao" 0.848 accepted, lekin "thandak ke liye ac
+  on karo" conf 0.665 rejected; headline 63/64 hi raha, sirf
+  threshold separation 0.77 -> 0.78 behtar hua, asal behtari nahi
+  kahi gayi.
+- Note: pehle calibration float model par hoti thi, is liye report
+  63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
+  accept karta tha. Ab selection + threshold INT8 par hota hai.
+
+## Next ideas (ek run mein ek)
+1. Board demo output aaye to inference_us/free heap README mein.
+2. Asli users ke jumle aayen to calibration un par, phir final test.
+3. Log analysis se unknown words vocab mein.
+4. ~~Seed/epoch sweep~~ DONE 2026-12-31: seeds 3/17/29/43, INT8
+   calib par seed 3 best (63/64 @ th 0.76; 17 aur 29 sirf 60/64,
+   43 bhi 63/64 lekin th 0.73). Weights pehle wale hi nikle, sirf
+   threshold 0.80 -> 0.76 theek hua, shipped accepted 62 -> 63/64.
+   Agli dafa zyada seeds ya epoch sweep tabhi jab waqt ho; asal
+   rukawat "ac ko 24 par chalao" (conf 0.539) jaisi phrasing hai -
+   us ke liye number+chalao pattern ki grammar augmentation
+   (calib phrase train kiye baghair) agla idea hai.
+   DONE 2026-12-31 03:14: grammar variants add hue, target conf
+   0.899 ho gaya lekin "temperature dekh lo" gir gaya, net 63/64.
+5. ~~GET_TEMPERATURE/GET_STATUS dekh/check grammar~~ DONE
+   2026-12-31 06:12: dono purane target pass, lekin
+   "thandak ke liye ac on karo" (0.696) gir gaya, net 63/64.
+   Agla: "ke liye" purpose-clause variants AC_ON aur doosre
+   ON intents ke liye (calib phrase train kiye baghair), ya
+   zyada seeds (8+) taake teeno patterns ek saath pass hon.
+   TRIED 2026-12-31 08:14: purpose-clause 22% par lagaya to
+   calib gir gaya (neeche run log), change wapas liya.
+   DONE 2026-12-31 09:14: 10 seeds bina data change ke, best
+   phir 63/64 (seed 11, th 0.78); seed sweep ab train.py mein
+   10 seeds hai. Agla: purpose-clause bohat kam rate (5-8%) +
+   "ke liye" wale OOD hard negatives.
+6. Ensemble do chhote model, vote + margin.
+7. Sequence feature: pehla/akhri lafz embedding alag se.
+
+## Run log
+- 2026-12-31 00:14 PKT run: seed sweep (3/17/29/43) + INT8-based
+  calibration. Chosen seed 3, weights unchanged, threshold
+  0.80 -> 0.76. Shipped INT8 calib accepted 62/64 -> 63/64,
+  wrong 0, unrelated accepted 0/40, regression 19/19.
+  Firmware: flash 374,345 B, static RAM 19,832 B (linker numbers).
+  Calibration numbers final pass nahi hain; final test asli users
+  ke naye jumlon par hoga, 85 wali shart waisi ki waisi hai.
+- 2026-12-31 03:14 PKT run: number+chalao grammar augmentation
+  (FAN_SPEED/AC_TEMP neighbouring variants, calib phrases nahi).
+  Seed sweep 3/17/29/43 = 61/63/59/61, chosen seed 17, threshold
+  0.78. Calib 63/64, wrong 0, unrelated 0/40, regression 19/19.
+  "ac ko 24 par chalao" 0.539 -> 0.899 accepted, "temperature dekh
+  lo" 0.786 -> 0.490 rejected; net headline same, is liye Sahi ko
+  behtari ka message nahi bheja. Firmware compile OK: flash
+  374,345 B, static RAM 19,832 B. Merged bin (0x0) aur bundle zip
+  refresh hue. GitHub snapshot push approval timeout ki wajah se
+  nahi hua (2 attempts, remote head abhi bhi 6c548aa hai, sync
+  record advance nahi kiya); push ke liye Sahi ki approval chahiye.
+  Agla idea: dekh/check grammar ya zyada seeds.
+- 2026-12-31 06:12 PKT run: dekh/check grammar augmentation
+  (GET_TEMPERATURE/GET_STATUS neighbouring variants, calib phrases
+  nahi). Seed sweep 3/17/29/43 = 63/62/61/63, chosen seed 43
+  (threshold 0.77 > seed 3 ka 0.76). Calib 63/64, wrong 0,
+  unrelated 0/40, regression 19/19. "temperature dekh lo"
+  0.490 -> 0.975 accepted, "ac ko 24 par chalao" 0.865 accepted,
+  lekin "thandak ke liye ac on karo" 0.696 rejected; net headline
+  same, is liye Sahi ko behtari ka message nahi bheja. Firmware
+  compile OK: flash 374,345 B, static RAM 19,832 B. Merged bin
+  (0x0) aur bundle zip goal files mein refresh hue. GitHub push
+  try kiya (train.py, model.h, metrics.json, TRAINING_LOOP.md)
+  lekin service restart ki wajah se push land nahi hua; remote
+  head abhi bhi 6c548aa hai, sync record advance nahi kiya.
+  Push ke liye Sahi ki approval chahiye.
+- 2026-12-31 08:14 PKT run: "ke liye" purpose-clause augmentation
+  (LIGHT_ON/FAN_ON/AC_ON/ALARM_ON/MUSIC_PLAY neighbouring variants,
+  22% rate, calib phrases nahi). Seed sweep 3/17/29/43 =
+  48/52/53/60, chosen seed 43 threshold 0.91, calib 60/64, wrong 0,
+  unrelated 0/40. Th=0.70 par 64/64 correct tha lekin 1 unrelated
+  accept ho raha tha, is liye safe threshold 0.91 tak gaya aur
+  headline purane best 63/64 se bura raha. Change WAPAS liya:
+  train.py, model.h, metrics.json, vocabulary.json,
+  test_inputs.json, intent_int8.bin purane best (seed 43, th 0.77,
+  63/64) par restore kiye, regression 19/19 dobara pass verify
+  kiya. Firmware/bin/zip/GitHub refresh nahi kiya kyun ke shipped
+  model wahi purana best hai. Sahi ko message nahi bheja (koi
+  behtari nahi, koi rukawat nahi). Calibration final pass nahi
+  hai; 85 wali shart waisi ki waisi hai.
+- 2026-12-31 09:14 PKT run: seed sweep 4 -> 10 seeds
+  (3/17/29/43/5/11/23/37/53/71), data change koi nahi.
+  Sweep = 63/62/61/63/59/63/58/59/63/63, chosen seed 11,
+  threshold 0.78. Calib 63/64, wrong 0, unrelated 0/40,
+  regression 19/19. "thandak ke liye ac on karo" 0.665 rejected
+  raha; headline same, sirf threshold 0.77 -> 0.78, is liye
+  Sahi ko behtari ka message nahi bheja. Firmware compile OK:
+  flash 374,345 B, static RAM 19,832 B. Merged bin (0x0) aur
+  bundle zip goal files mein refresh hue. GitHub push is run
+  ke akhir mein try kiya gaya; natija agle run log / sync
+  record se confirm hoga, approval na mile to push pending
+  rahega aur sync record advance nahi hoga. Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai.

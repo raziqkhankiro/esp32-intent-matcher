@@ -12,11 +12,11 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CALIB_TEMPLATES, CONTEXT_CLAUSES, EMB_DIM, HIDDEN,
-                    UNKNOWN_TOPICS,
+from common import (CALIB_TEMPLATES, CHAR_BUCKETS, CONTEXT_CLAUSES, EMB_DIM,
+                    HIDDEN, UNKNOWN_TOPICS,
                     INTENTS, INTENT_NAMES,
                     OOD_PHRASES, PREFIXES, REAL_VOCAB_COUNT, SUFFIXES, VOCAB,
-                    VOCAB_SIZE, param_count, tokenize)
+                    VOCAB_SIZE, char_ids, param_count, tokenize)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rng = np.random.default_rng(11)
@@ -64,23 +64,45 @@ GRAMMAR = {
                     "rok dein", "band kar dein"]),
 }
 GRAMMAR_PATTERNS = {
+    # number+chalao variants (2026-12-31): "chalao" alone reads as ON,
+    # so number-bearing chalao phrasings need grammar coverage for both
+    # FAN_SPEED and AC_TEMP. Calibration phrases themselves are NOT
+    # added here - only neighbouring compositions, so calibration stays
+    # an unseen-phrasing check.
     "FAN_SPEED": ["{o} ki speed {n} karo", "{o} {n} par karo",
                   "{o} ko {n} par rakho", "{o} ki raftaar {n} karo",
                   "speed {n} kar do {o} ki", "{o} {n} number par chalao",
-                  "set fan speed to {n}", "{o} ko {n} wali speed par karo"],
+                  "set fan speed to {n}", "{o} ko {n} wali speed par karo",
+                  "{o} ko {n} par chalao", "{o} {n} speed par chalao",
+                  "{o} ko {n} number par chalao"],
     "AC_TEMP": ["ac ka temperature {n} karo", "ac {n} par karo",
                 "ac ko {n} degree par rakho", "thandak {n} karo",
                 "temperature {n} rakho ac ka", "set ac temperature to {n}",
-                "ac {n} degree par chalao"],
+                "ac {n} degree par chalao",
+                "ac ko {n} degree par chalao", "ac {n} par chalao",
+                "temperature {n} par ac chalao"],
+    # dekh/check variants (2026-12-31): "dekh lo" phrasing was weak
+    # (calib "temperature dekh lo" conf fell to 0.490 in the previous
+    # run). Calibration phrases themselves are NOT added here - only
+    # neighbouring compositions, so calibration stays unseen.
     "GET_TEMPERATURE": ["temperature kitna hai", "temp batao",
                         "garmi kitni hai", "kamra kitna garam hai",
                         "how hot is it", "what is the temperature",
                         "temperature check karo", "garmi ka andaza batao",
-                        "room temperature batao", "abhi garmi kitni hai"],
+                        "room temperature batao", "abhi garmi kitni hai",
+                        "temperature check kar lo", "garmi dekh lo",
+                        "temp dekh kar batao",
+                        "temperature dekh kar batao",
+                        "kamre ka temperature check kar lo",
+                        "garmi check kar lo"],
     "GET_STATUS": ["status batao", "report do", "devices ki halat batao",
                    "show status", "sab ka haal batao", "poora status do",
                    "which devices are on", "device report batao",
-                   "sab devices ki report do", "halat batao"],
+                   "sab devices ki report do", "halat batao",
+                   "status check kar lo", "status dekh lo",
+                   "report check kar lo", "halat dekh lo",
+                   "sab ki report dekh lo",
+                   "devices ka status check kar lo"],
 }
 ENGLISH = {
     "LIGHT_ON": ["turn on the light", "turn on the lights",
@@ -123,7 +145,7 @@ def grammar_phrase(name):
     return f"{obj} {act} na"
 
 
-def make_dataset(per_intent=700):
+def make_dataset(per_intent=1200):
     data = []
     for ci, name in enumerate(INTENT_NAMES):
         for _ in range(per_intent * 2 if name == "UNKNOWN" else per_intent):
@@ -151,7 +173,7 @@ def make_dataset(per_intent=700):
             text = text.strip()
             # context-clause augmentation: real commands carry a reason;
             # the model must ignore it instead of losing confidence
-            if name != "UNKNOWN" and rng.random() < 0.30:
+            if name != "UNKNOWN" and rng.random() < 0.45:
                 clause = CONTEXT_CLAUSES[rng.integers(0, len(CONTEXT_CLAUSES))]
                 if rng.random() < 0.3:
                     clause += " " + CONTEXT_CLAUSES[rng.integers(0, len(CONTEXT_CLAUSES))]
@@ -165,53 +187,113 @@ def make_dataset(per_intent=700):
             if len(ws) > 3 and rng.random() < 0.30:
                 ws.pop(int(rng.integers(0, len(ws))))
                 text = " ".join(ws)
+            # typo augmentation: real typing has spelling slips; the
+            # char-trigram subwords only help if training shows slips
+            if rng.random() < 0.12:
+                ws = text.split()
+                long_ws = [i for i, w in enumerate(ws) if len(w) > 3]
+                if long_ws:
+                    i = long_ws[rng.integers(0, len(long_ws))]
+                    w = ws[i]
+                    pos = int(rng.integers(1, len(w)))
+                    kind = rng.random()
+                    if kind < 0.4:
+                        w = w[:pos] + w[pos + 1:]          # drop a letter
+                    elif kind < 0.7:
+                        w = w[:pos] + w[pos] + w[pos:]     # double a letter
+                    elif pos + 1 < len(w):
+                        w = w[:pos] + w[pos + 1] + w[pos] + w[pos + 2:]  # swap
+                    ws[i] = w
+                    text = " ".join(ws)
             data.append((text, ci))
+    # Hard negatives, LLM-style: sentences that LOOK like commands but
+    # must not run - negated, question, past tense, two commands.
+    # Guards catch these too; the model itself should also learn them.
+    unk = INTENT_NAMES.index("UNKNOWN")
+    action_names = [n for n in INTENT_NAMES
+                    if n not in ("UNKNOWN", "GET_TEMPERATURE", "GET_STATUS")]
+    for _ in range(1800):
+        name = action_names[rng.integers(0, len(action_names))]
+        base = grammar_phrase(name) if name in GRAMMAR or name in GRAMMAR_PATTERNS \
+            else INTENTS[name][rng.integers(0, len(INTENTS[name]))]
+        kind = rng.random()
+        if kind < 0.35:
+            neg = ["mat", "nahi", "nai", "nhi", "mt"][rng.integers(0, 5)]
+            text = f"{base} {neg} karo" if rng.random() < 0.5 else f"{neg} {base}"
+        elif kind < 0.48:
+            text = f"{base} kab hua tha"
+        elif kind < 0.62:
+            text = f"{base} karna bhool gaya"
+        else:
+            other = action_names[rng.integers(0, len(action_names))]
+            text = f"{base} aur {grammar_phrase(other) if other in GRAMMAR else 'light band karo'}"
+        data.append((text.strip(), unk))
     rng.shuffle(data)
     return data
 
 
 class IntentNet:
-    def __init__(self):
-        r = np.random.default_rng(3)
+    """Mean word embedding + mean char-trigram embedding -> MLP.
+    dims are parameters so a bigger teacher can distill into the
+    student that actually ships on the ESP32."""
+    def __init__(self, emb_dim=EMB_DIM, hidden=HIDDEN, seed=3):
+        self.emb_dim, self.hidden = emb_dim, hidden
+        r = np.random.default_rng(seed)
         he = lambda a, b: r.normal(0, np.sqrt(2 / a), (a, b)).astype(np.float32)
-        self.E = r.normal(0, 0.15, (VOCAB_SIZE, EMB_DIM)).astype(np.float32)
-        self.W1, self.b1 = he(EMB_DIM, HIDDEN), np.zeros(HIDDEN, np.float32)
-        self.W2, self.b2 = he(HIDDEN, NCLS) * 0.5, np.zeros(NCLS, np.float32)
+        self.E = r.normal(0, 0.15, (VOCAB_SIZE, emb_dim)).astype(np.float32)
+        self.C = r.normal(0, 0.10, (CHAR_BUCKETS, emb_dim)).astype(np.float32)
+        self.W1, self.b1 = he(emb_dim, hidden), np.zeros(hidden, np.float32)
+        self.W2, self.b2 = he(hidden, NCLS) * 0.5, np.zeros(NCLS, np.float32)
 
     def params(self):
-        return [self.E, self.W1, self.b1, self.W2, self.b2]
+        return [self.E, self.C, self.W1, self.b1, self.W2, self.b2]
 
-    def forward(self, token_lists):
-        emb = np.zeros((len(token_lists), EMB_DIM), np.float32)
+    def forward(self, batch):
+        token_lists, char_lists = batch
+        emb = np.zeros((len(token_lists), self.emb_dim), np.float32)
         for i, ids in enumerate(token_lists):
             if ids:
                 emb[i] = self.E[ids].mean(axis=0)
+            if char_lists[i]:
+                emb[i] += self.C[char_lists[i]].mean(axis=0)
         h = np.maximum(0, emb @ self.W1 + self.b1)
-        return h @ self.W2 + self.b2, (token_lists, emb, h)
+        return h @ self.W2 + self.b2, (batch, emb, h)
 
     def probs(self, texts):
-        toks = [tokenize(t)[0] for t in texts]
-        logits, _ = self.forward(toks)
+        batch = ([tokenize(t)[0] for t in texts],
+                 [char_ids(t) for t in texts])
+        logits, _ = self.forward(batch)
         p = np.exp(logits - logits.max(1, keepdims=True))
         return p / p.sum(1, keepdims=True)
 
-    def train_batch(self, token_lists, y, opt, lr):
-        logits, (token_lists, emb, h) = self.forward(token_lists)
+    def train_batch(self, batch, y, opt, lr, soft=None, temp=2.0):
+        token_lists, char_lists = batch
+        logits, (batch, emb, h) = self.forward(batch)
         N = len(y)
         p = np.exp(logits - logits.max(1, keepdims=True)); p /= p.sum(1, keepdims=True)
         # label smoothing keeps confidence calibrated instead of saturating
         # at 1.0, which makes the rejection threshold meaningful
-        d = p.copy(); d -= 0.02 / NCLS; d[np.arange(N), y] -= 0.98; d /= N
+        d = p.copy(); d -= 0.02 / NCLS; d[np.arange(N), y] -= 0.98
+        if soft is not None:
+            # knowledge distillation: also match the teacher's softened
+            # probabilities, which carry "this looks a bit like X too"
+            ps = np.exp(logits / temp - (logits / temp).max(1, keepdims=True))
+            ps /= ps.sum(1, keepdims=True)
+            d = 0.5 * d + 0.5 * (ps - soft) * temp
+        d /= N
         gW2, gb2 = h.T @ d, d.sum(0)
         dh = (d @ self.W2.T) * (h > 0)
         gW1, gb1 = emb.T @ dh, dh.sum(0)
         demb = dh @ self.W1.T
         gE = np.zeros_like(self.E)
+        gC = np.zeros_like(self.C)
         for i, ids in enumerate(token_lists):
             if ids:
                 np.add.at(gE, ids, demb[i] / len(ids))
+            if char_lists[i]:
+                np.add.at(gC, char_lists[i], demb[i] / len(char_lists[i]))
         for i, (param, g) in enumerate(zip(self.params(),
-                                           [gE, gW1, gb1, gW2, gb2])):
+                                           [gE, gC, gW1, gb1, gW2, gb2])):
             g = g + 1e-4 * param
             m, v, t = opt[i]
             m[:] = 0.9 * m + 0.1 * g
@@ -235,11 +317,25 @@ OBJECT_WORDS = {
 }
 
 
+def _edit(a, b):
+    dp = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, dp[0] = dp[0], i
+        for j, cb in enumerate(b, 1):
+            prev, dp[j] = dp[j], min(dp[j] + 1, dp[j - 1] + 1,
+                                     prev + (ca != cb))
+    return dp[-1]
+
+
 def object_present(name, text):
     from common import words_of
     for prefix, words in OBJECT_WORDS.items():
         if name.startswith(prefix):
-            return bool(words & set(words_of(text)))
+            ws = words_of(text)
+            if words & set(ws):
+                return True
+            return any(_edit(w, o) <= (2 if len(o) >= 4 else 1)
+                       for w in ws for o in words if len(o) >= 3)
     return True
 
 
@@ -260,23 +356,39 @@ def main():
     print(f"intents={NCLS} vocab real={REAL_VOCAB_COUNT}/{VOCAB_SIZE} "
           f"params={param_count()}")
     data = make_dataset()
-    toks = [tokenize(t)[0] for t, _ in data]
+    texts = [t for t, _ in data]
+    toks = [tokenize(t)[0] for t in texts]
+    chars = [char_ids(t) for t in texts]
     y = np.array([c for _, c in data])
+    print(f"dataset={len(data)} (incl. hard negatives)")
 
-    model = IntentNet()
-    opt = [(np.zeros_like(p), np.zeros_like(p), 1) for p in model.params()]
-    for epoch in range(100):
-        order = rng.permutation(len(y))
-        for i in range(0, len(y), 64):
-            idx = order[i:i + 64]
-            model.train_batch([toks[j] for j in idx], y[idx], opt,
-                              lr=0.006 if epoch < 65 else 0.002)
+    def run_epochs(model, epochs, soft_all=None):
+        opt = [(np.zeros_like(p), np.zeros_like(p), 1) for p in model.params()]
+        for epoch in range(epochs):
+            order = rng.permutation(len(y))
+            for i in range(0, len(y), 64):
+                idx = order[i:i + 64]
+                model.train_batch(([toks[j] for j in idx],
+                                   [chars[j] for j in idx]),
+                                  y[idx], opt,
+                                  lr=0.006 if epoch < epochs * 0.65 else 0.002,
+                                  soft=None if soft_all is None else soft_all[idx])
 
-    # ---- threshold calibration on UNSEEN phrasings (CALIB_TEMPLATES,
-    # never trained on) + out-of-scope phrases. Selection rule: maximize
-    # correct function calls subject to wrong-function + false-accept
-    # <= 2 on the calibration set. Wrong function is the dangerous error,
-    # so it is constrained first, not traded off against accuracy.
+    # Teacher: bigger than the board allows, trained first. Student:
+    # the shipped size, learning from labels AND teacher soft labels.
+    teacher = IntentNet(emb_dim=48, hidden=192, seed=7)
+    run_epochs(teacher, 60)
+    t_logits, _ = teacher.forward((toks, chars))
+    soft_all = np.exp(t_logits / 2.0 - (t_logits / 2.0).max(1, keepdims=True))
+    soft_all /= soft_all.sum(1, keepdims=True)
+    print("teacher trained, distilling into students (seed sweep)")
+
+    # Calibration sets are defined before the sweep so every candidate
+    # student is judged the same way. IMPORTANT: candidates are judged
+    # AFTER INT8 quantization, because the quantized model is what
+    # ships on the board. Calibrating on float weights overstates the
+    # shipped model (2026-12-31 run: float said 63/64 accepted at
+    # th=0.80, the shipped INT8 model accepted only 62/64).
     calib = []
     for name, phrases in CALIB_TEMPLATES.items():
         for phrase in phrases:
@@ -284,49 +396,92 @@ def main():
             calib.append((text, INTENT_NAMES.index(name)))
     calib_texts = [t for t, _ in calib]
     calib_y = np.array([c for _, c in calib])
-    p_calib = model.probs(calib_texts)
     known_calib = [tokenize(t)[1] for t in calib_texts]
-    p_ood = model.probs(OOD_PHRASES)
     known_ood = [tokenize(t)[1] for t in OOD_PHRASES]
-    best = None
-    for th in np.arange(0.30, 0.99, 0.01):
-        correct = wrong = rejected_good = 0
-        for i in range(len(calib)):
-            if accepted(p_calib[i], known_calib[i], th, calib_texts[i]):
-                if p_calib[i].argmax() == calib_y[i]:
-                    correct += 1
+
+    def calibrate(p_cal, p_ood_):
+        """Best (score, threshold, correct, wrong, rejected, false_acc)
+        for one candidate's INT8 probabilities. Wrong function and
+        false-accept are constrained to 0 first, never traded off."""
+        best_ = None
+        for th in np.arange(0.30, 0.99, 0.01):
+            correct = wrong = rejected_good = 0
+            for i in range(len(calib)):
+                if accepted(p_cal[i], known_calib[i], th, calib_texts[i]):
+                    if p_cal[i].argmax() == calib_y[i]:
+                        correct += 1
+                    else:
+                        wrong += 1
                 else:
-                    wrong += 1
-            else:
-                rejected_good += 1
-        false_accept = sum(accepted(p_ood[i], known_ood[i], th, OOD_PHRASES[i])
-                           for i in range(len(OOD_PHRASES)))
-        bad = wrong + false_accept
-        # Safety margin: among thresholds with bad<=2, prefer a higher
-        # threshold unless it costs more than 2 correct commands. A
-        # threshold at the floor of the search range would accept
-        # unseen phrasings far too easily.
-        score = (correct - 2 * max(0.0, 0.80 - th) * 10
-                 if bad <= 2 else -1000 - bad * 10 + correct)
-        if best is None or score > best[0]:
-            best = (score, float(th), correct, wrong, rejected_good,
-                    int(false_accept))
-    for th in (0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
-        c_ = sum(accepted(p_calib[i], known_calib[i], th, calib_texts[i]) and p_calib[i].argmax() == calib_y[i] for i in range(len(calib)))
-        w_ = sum(accepted(p_calib[i], known_calib[i], th, calib_texts[i]) and p_calib[i].argmax() != calib_y[i] for i in range(len(calib)))
-        f_ = sum(accepted(p_ood[i], known_ood[i], th, OOD_PHRASES[i]) for i in range(len(OOD_PHRASES)))
-        print(f"  threshold curve th={th}: correct={c_} wrong={w_} ood_accept={f_}")
+                    rejected_good += 1
+            false_accept = sum(
+                accepted(p_ood_[i], known_ood[i], th, OOD_PHRASES[i])
+                for i in range(len(OOD_PHRASES)))
+            bad = wrong + false_accept
+            # Safety margin: among thresholds with bad==0, prefer a
+            # higher threshold unless it costs correct commands.
+            score = (correct - 2 * max(0.0, 0.70 - th) * 10
+                     if bad == 0 else -1000 - bad * 10 + correct)
+            if best_ is None or score > best_[0]:
+                best_ = (score, float(th), correct, wrong,
+                         rejected_good, int(false_accept))
+        return best_
+
+    def quantized_probs(m):
+        qs = [quantize(w) for w in (m.E, m.C, m.W1, m.W2)]
+        qm = IntentNet()
+        qm.E = qs[0][0].astype(np.float32) * qs[0][1]
+        qm.C = qs[1][0].astype(np.float32) * qs[1][1]
+        qm.W1 = qs[2][0].astype(np.float32) * qs[2][1]
+        qm.W2 = qs[3][0].astype(np.float32) * qs[3][1]
+        qm.b1, qm.b2 = m.b1, m.b2
+        return qm.probs(calib_texts), qm.probs(OOD_PHRASES)
+
+    # Seed sweep: same dataset, same teacher, only the student seed
+    # (init + batch order) varies. Pick by INT8 calibration score,
+    # then higher threshold (better separation at same score).
+    sweep = []
+    model, best = None, None
+    for seed in (3, 17, 29, 43, 5, 11, 23, 37, 53, 71):
+        cand = IntentNet(seed=seed)
+        run_epochs(cand, 120, soft_all=soft_all.astype(np.float32))
+        p_qc, p_qo = quantized_probs(cand)
+        result = calibrate(p_qc, p_qo)
+        sweep.append(dict(seed=seed, score=round(float(result[0]), 2),
+                          threshold=round(result[1], 2),
+                          calib_correct_int8=result[2],
+                          calib_wrong_function=result[3],
+                          calib_unrelated_accepted=result[5]))
+        print(f"  student seed={seed}: INT8 calib correct={result[2]} "
+              f"wrong={result[3]} unrelated_accepted={result[5]} "
+              f"threshold={result[1]:.2f} score={result[0]:.1f}", flush=True)
+        if best is None or (result[0], result[1]) > (best[0], best[1]):
+            model, best, chosen_seed = cand, result, seed
+    print(f"chosen student seed={chosen_seed}")
+
+    # ---- threshold/counts are from the INT8 calibration in the sweep
+    # above (shipped model), on UNSEEN phrasings + out-of-scope phrases.
+    p_calib = model.probs(calib_texts)
+    p_ood = model.probs(OOD_PHRASES)
     _, threshold, correct, wrong, rejected_good, false_accept = best
-    print(f"calibration: {len(calib)} unseen valid + {len(OOD_PHRASES)} unrelated")
+    for th in (0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
+        # curve shown for the INT8 (shipped) probabilities
+        p_qc, p_qo = quantized_probs(model)
+        c_ = sum(accepted(p_qc[i], known_calib[i], th, calib_texts[i]) and p_qc[i].argmax() == calib_y[i] for i in range(len(calib)))
+        w_ = sum(accepted(p_qc[i], known_calib[i], th, calib_texts[i]) and p_qc[i].argmax() != calib_y[i] for i in range(len(calib)))
+        f_ = sum(accepted(p_qo[i], known_ood[i], th, OOD_PHRASES[i]) for i in range(len(OOD_PHRASES)))
+        print(f"  INT8 threshold curve th={th}: correct={c_} wrong={w_} ood_accept={f_}")
+    print(f"calibration (INT8, shipped): {len(calib)} unseen valid + {len(OOD_PHRASES)} unrelated")
     print(f"threshold={threshold:.2f}  correct={correct} wrong_function={wrong} "
           f"good_rejected={rejected_good} unrelated_accepted={false_accept}")
 
     # ---- INT8 quantize + verify
-    quants = [quantize(w) for w in (model.E, model.W1, model.W2)]
+    quants = [quantize(w) for w in (model.E, model.C, model.W1, model.W2)]
     qmodel = IntentNet()
     qmodel.E = quants[0][0].astype(np.float32) * quants[0][1]
-    qmodel.W1 = quants[1][0].astype(np.float32) * quants[1][1]
-    qmodel.W2 = quants[2][0].astype(np.float32) * quants[2][1]
+    qmodel.C = quants[1][0].astype(np.float32) * quants[1][1]
+    qmodel.W1 = quants[2][0].astype(np.float32) * quants[2][1]
+    qmodel.W2 = quants[3][0].astype(np.float32) * quants[3][1]
     qmodel.b1, qmodel.b2 = model.b1, model.b2
     p_q = qmodel.probs(calib_texts)
     acc_q = float((p_q.argmax(1) == calib_y).mean())
@@ -346,7 +501,8 @@ def main():
                    margin_min=MARGIN_MIN,
                    ood_rejected_int8=rej_q,
                    ood_count=len(OOD_PHRASES),
-                   note="threshold: max correct subject to wrong+false_accept<=2 on unseen calibration phrasings + OOD; final 200-sentence test separate (tests/evaluate200.py)")
+                   student_seed=chosen_seed, seed_sweep=sweep,
+                   note="calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only")
     os.makedirs(f"{ROOT}/models", exist_ok=True)
     json.dump(metrics, open(f"{ROOT}/models/metrics.json", "w"), indent=1)
     json.dump(VOCAB, open(f"{ROOT}/models/vocabulary.json", "w"))
@@ -368,6 +524,8 @@ def main():
               "#pragma once", "#include <cstdint>", "",
               f"static const int INTENT_COUNT = {NCLS};",
               f"static const int INTENT_HIDDEN = {HIDDEN};",
+              f"static const int INTENT_EMB_DIM = {EMB_DIM};",
+              f"static const int INTENT_CHAR_BUCKETS = {CHAR_BUCKETS};",
               f"static const char* const INTENT_NAMES[{NCLS}] = {{{intents_c}}};",
               f"static const float INTENT_THRESHOLD = {threshold:.3f}f;",
               f"static const float INTENT_KNOWN_MIN = {KNOWN_MIN}f;",
@@ -375,7 +533,7 @@ def main():
               f"static const int INTENT_VOCAB_REAL = {REAL_VOCAB_COUNT};",
               f"static const char* const INTENT_VOCAB[{REAL_VOCAB_COUNT}] = {{",
               vocab_c, "};", ""]
-    for name, (q, scale) in zip(["E", "W1", "W2"], quants):
+    for name, (q, scale) in zip(["E", "C", "W1", "W2"], quants):
         header.append(arr_int8(f"INTENT_{name}", q))
         header.append(f"static const float INTENT_{name}_SCALE = {scale:.8g}f;")
     header.append(arr_float("INTENT_b1", model.b1))
