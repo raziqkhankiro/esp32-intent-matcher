@@ -255,6 +255,30 @@ def make_dataset(per_intent=1200):
         else:
             text = f"ye wala {o} {a} batao"
         data.append((text, unk))
+    # Purpose-clause augmentation, retry (2026-12-31 18:14 run):
+    # diagnosis of the shipped model shows only ONE guard-passing OOD
+    # phrase (0.398) and the gap is set by the weakest calib command,
+    # a "ke liye" purpose clause (0.758). Purpose augmentation failed
+    # at 08:14/10:14 because the threshold was then pinned high by
+    # the attribution-question OOD driver (0.774), fixed at 12:14.
+    # Now retry: prepend "{purpose} ke liye" to 18% of ON-intent
+    # examples in place (dataset size unchanged). The calib phrase
+    # itself is NOT trained ("thandak" deliberately excluded for
+    # AC_ON). Separate RNG so the main dataset/teacher sequence and
+    # every unmodified example stay identical - clean A/B.
+    r3 = np.random.default_rng(7)
+    purposes = {
+        "LIGHT_ON": ["roshni", "parhai", "kaam", "raat", "aram"],
+        "FAN_ON": ["hawa", "aram", "sukoon", "neend", "parhai"],
+        "AC_ON": ["aram", "neend", "sukoon", "mehmanon", "raat"],
+        "ALARM_ON": ["subah", "uthne", "kaam", "school", "sawere"],
+        "MUSIC_PLAY": ["sukoon", "mehfil", "mood", "aram", "raat"],
+    }
+    for i, (text, ci) in enumerate(data):
+        name = INTENT_NAMES[ci]
+        if name in purposes and r3.random() < 0.18:
+            p = purposes[name][r3.integers(0, len(purposes[name]))]
+            data[i] = (f"{p} ke liye {text}", ci)
     rng.shuffle(data)
     return data
 
@@ -538,9 +562,15 @@ def main():
     # 10, order preserved so SEED_SUBSET replication still holds):
     # original 10 all capped at calib 63/64, try fresh inits with the
     # same data/teacher. Use SEED_SUBSET to train only the new ones.
+    # Fresh seeds appended 2026-12-31 16:14 run: epochs 200 gave no
+    # gain over 160, and seeds 83/97/101 were only tried at 120
+    # epochs. Try them at 160 plus fresh inits, hunting a wider
+    # separation gap than seed 113's 0.360 (min_valid 0.758,
+    # max_ood 0.398). Use SEED_SUBSET to train only a batch.
     for seed in (3, 17, 29, 43, 5, 11, 23, 37, 53, 71,
                  2, 13, 19, 31, 47, 61,
-                 83, 97, 101, 113):
+                 83, 97, 101, 113,
+                 127, 131, 139, 149):
         if subset is not None and seed not in subset:
             for _ in range(STUDENT_EPOCHS):
                 rng.permutation(len(y))

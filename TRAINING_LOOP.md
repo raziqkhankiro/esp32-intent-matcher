@@ -22,13 +22,14 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 14:14 run, seed
-  113, student epochs 160): threshold 0.70, 64/64 correct accepted,
-  0 wrong, 0/40 unrelated accepted, INT8 argmax accuracy 100%.
-  Regression 19/19 pass. Separation gap 0.360 (min valid conf 0.758,
-  sab se ooncha guard-passing OOD 0.398); purana best (120 epochs)
-  gap 0.278 tha (0.758 / 0.481) - min valid waisa hi, OOD side
-  zyada safe. Selection balanced margin + 0.25*gap tie-break par hai.
+- Calibration (INT8 shipped model par, 2026-12-31 18:14 run, seed
+  127, student epochs 160, purpose-clause augmentation ke saath):
+  threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
+  accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
+  Separation gap 0.451 (min valid conf 0.851, sab se ooncha
+  guard-passing OOD 0.401); purana best (seed 113, 14:14 run)
+  gap 0.360 tha (0.758 / 0.398). Balanced margin 0.058 -> 0.151.
+  Selection balanced margin + 0.25*gap tie-break par hai.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -239,3 +240,86 @@ mein ye file update karo.
   idea: board demo output (inference_us/free heap) ya asli users
   ke jumle; model side par sequence feature ya ensemble, ya epochs
   200 try karna (160 se faida mila hai).
+- 2026-12-31 15:04 PKT run (retry, mukammal 16:34): student epochs
+  160 -> 200 try kiya, subset seeds 3/43/61/113. Sab 64/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, threshold 0.70. Gaps 0.287/0.324/
+  0.311/0.351, min_valid 0.767/0.774/0.766/0.762, max_ood 0.481/
+  0.450/0.455/0.412. Chosen seed 43 (score 64.15) ka balanced
+  margin 0.074 purane best seed 113 (160 epochs) ke 0.058 se zyada
+  tha, lekin separation gap 0.324 < 0.360 aur max_ood 0.450 > 0.398
+  - OOD side par kam safe, is liye asal behtari nahi mani. Change
+  WAPAS liya: epochs 160, model.h/metrics/vocab/bin/test_inputs
+  purane best par restore (md5 pehle wala hi), regression dobara
+  19/19 pass verify kiya. Firmware/bin/zip/GitHub refresh nahi
+  kiya kyun ke shipped model wahi purana best hai (seed 113,
+  th 0.70, calib 64/64, gap 0.360). Sahi ko message nahi bheja
+  (koi asal behtari nahi, koi rukawat nahi). Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai, final test asli
+  users ke naye jumlon par hoga. Agla idea: epochs aur barhana
+  faida nahi de raha, ab sequence feature ya ensemble, ya board
+  demo output / asli users ke jumle.
+- 2026-12-31 16:14 PKT run: fresh seeds 160 epochs par. Seeds
+  83/97/101 pehle sirf 120 epochs par try hue thay, naye seeds
+  127/131/139/149 list ke akhir mein jode (order/replication
+  barqarar). Subset batch 83/97/101/127: sab 64/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, threshold 0.70. Gaps 0.262/0.223/
+  0.281/0.341, min_valid 0.727/0.753/0.740/0.736, max_ood 0.466/
+  0.530/0.459/0.395, scores 64.09/64.11/64.11/64.12. Chosen seed
+  127 purane best seed 113 (gap 0.360, min_valid 0.758, max_ood
+  0.398, score 64.15) se behtar nahi - gap chhota, valid side
+  margin 0.036 < 0.058, sirf max_ood 0.003 behtar. Asal behtari
+  nahi mani, change WAPAS liya: model.h/metrics/vocab/bin/
+  test_inputs purane best par restore (md5 pehle wala hi),
+  regression dobara 19/19 pass verify kiya. Train.py mein naye
+  seeds reh gaye. Firmware/bin/zip/GitHub refresh nahi kiya kyun
+  ke shipped model wahi purana best hai (seed 113, th 0.70, calib
+  64/64, gap 0.360). Sahi ko message nahi bheja (koi asal behtari
+  nahi, koi rukawat nahi). Calibration final pass nahi hai; 85
+  wali shart waisi ki waisi hai, final test asli users ke naye
+  jumlon par hoga. Agla idea: seeds 131/139/149 abhi 160 par
+  baqi hain lekin seed sweep se margin ab nahi barh raha (kul 8
+  seeds 160 par try ho chuke), ab sequence feature ya ensemble,
+  ya board demo output / asli users ke jumle.
+- 2026-12-31 17:14 PKT run: EMB_DIM 24 -> 32 (word+char embeddings,
+  params 27,953 -> 36,785), subset batches 43/61/113/131 aur
+  83/127/139/149. Sab 64/64, wrong 0, unrelated 0/40, reg_pos 5/5,
+  threshold 0.70. Best seed 131: gap 0.375 (purane 0.360 se zyada),
+  max_ood 0.374 (0.398 se behtar) lekin min_valid 0.749 < 0.758,
+  balanced margin 0.049 < 0.058 aur selection score 64.14 < purane
+  best 64.15 - bare model ke badle asal behtari nahi mani. Change
+  WAPAS liya: common.py, model.h/metrics/vocab/bin/test_inputs
+  purane best par restore (md5 pehle wala hi), regression dobara
+  19/19 pass verify kiya. Firmware/bin/zip/GitHub refresh nahi
+  kiya kyun ke shipped model wahi purana best hai (seed 113,
+  th 0.70, calib 64/64, gap 0.360). Sahi ko message nahi bheja
+  (koi asal behtari nahi, koi rukawat nahi). Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai, final test asli
+  users ke naye jumlon par hoga. Agla idea: sequence feature ya
+  ensemble, ya board demo output / asli users ke jumle; capacity
+  (epochs/emb_dim/seeds) se margin ab nahi barh raha.
+- 2026-12-31 18:14 PKT run: purpose-clause augmentation retry.
+  Diagnosis: shipped model mein guard-passing OOD sirf ek phrase
+  (0.398), gap ka driver kamzor calib command "thandak ke liye ac
+  on karo" (0.758) tha. Purpose augmentation 08:14/10:14 par is
+  liye fail hua tha ke threshold attribution-question OOD (0.774)
+  ki wajah se ooncha tha; wo driver 12:14 par fix ho chuka hai.
+  Change: ON intents (LIGHT_ON/FAN_ON/AC_ON/ALARM_ON/MUSIC_PLAY)
+  ke 18% examples par "{purpose} ke liye" prepend, in-place,
+  separate RNG (baqi dataset identical), calib phrase train nahi
+  ki ("thandak" AC_ON ke liye jaan boojh kar nahi rakha). Subset
+  seeds 43/61/113/127: sab 64/64, wrong 0, unrelated 0/40,
+  reg_pos 5/5. Gaps 0.409/0.348/0.370/0.451, min_valid 0.819/
+  0.836/0.849/0.851, max_ood 0.410/0.488/0.479/0.401. Chosen seed
+  127, threshold 0.70, score 64.26 (purana best 64.15), gap
+  0.360 -> 0.451, min_valid 0.758 -> 0.851, max_ood 0.398 ->
+  0.401 (taqreeban waisa hi), balanced margin 0.058 -> 0.151.
+  Regression 19/19 pass. Firmware compile OK: flash 374,345 B,
+  static RAM 19,832 B. Merged bin (0x0) aur bundle zip goal files
+  mein refresh hue. GitHub snapshot push is run mein try kiya;
+  natija sync record se confirm hoga. Sahi ko behtari ka message
+  bheja (asal behtari hai, numbers ke saath). Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai, final test
+  asli users ke naye jumlon par hoga. Agla idea: board demo output
+  (inference_us/free heap) ya asli users ke jumle; model side par
+  ab sequence feature ya ensemble, ya purpose rate barha kar
+  (18% -> 25%) margin aur check karna.
