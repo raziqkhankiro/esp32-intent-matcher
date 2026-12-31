@@ -22,13 +22,13 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 13:14 run, seed
-  113): threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40
-  unrelated accepted, INT8 argmax accuracy 100%. Regression 19/19
-  pass. Separation gap 0.278 (min valid conf 0.758, sab se ooncha
-  guard-passing OOD 0.481); purana best seed 3 gap 0.220 tha
-  (0.753 / 0.533). Selection ab balanced margin par hai (threshold
-  se dono taraf ki qareebi doori), sirf raw gap par nahi.
+- Calibration (INT8 shipped model par, 2026-12-31 14:14 run, seed
+  113, student epochs 160): threshold 0.70, 64/64 correct accepted,
+  0 wrong, 0/40 unrelated accepted, INT8 argmax accuracy 100%.
+  Regression 19/19 pass. Separation gap 0.360 (min valid conf 0.758,
+  sab se ooncha guard-passing OOD 0.398); purana best (120 epochs)
+  gap 0.278 tha (0.758 / 0.481) - min valid waisa hi, OOD side
+  zyada safe. Selection balanced margin + 0.25*gap tie-break par hai.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -218,3 +218,24 @@ mein ye file update karo.
   jumlon par hoga. Agla idea: board demo output (inference_us/free
   heap) ya asli users ke jumle; model side par sequence feature
   ya ensemble, seed sweep se margin ab ahista barh raha hai.
+- 2026-12-31 14:14 PKT run: student epochs 120 -> 160. Pehla batch
+  seeds 43/11/61/113: sab 64/64, wrong 0, unrelated 0/40, reg_pos
+  5/5, gaps 0.316/0.207/0.221/0.360, min_valid 0.751/0.707/0.767/
+  0.758, max_ood 0.434/0.499/0.546/0.398. Balanced margin akela
+  seed 61 chunta tha (margin 0.067 lekin max_ood 0.546), jab ke
+  seed 113 OOD side par zyada safe hai (margin 0.058, gap 0.360,
+  max_ood 0.398) aur purane best ko har pehlu mein barabar ya
+  behtar hai. Selection mein 0.25*gap tie-break joda (total bonus
+  cap 0.9, ek correct se kam), seeds 61/113 dobara train kar ke
+  seed 113 chosen verify kiya (score 64.15 vs 64.12, exact
+  replication). Calib 64/64, wrong 0, unrelated 0/40, threshold
+  0.70, gap 0.278 -> 0.360. Regression 19/19 pass. Firmware compile
+  OK: flash 374,345 B, static RAM 19,832 B. Merged bin (0x0) aur
+  bundle zip goal files mein refresh hue. GitHub snapshot push is
+  run mein try kiya; natija sync record se confirm hoga. Sahi ko
+  behtari ka message bheja (OOD margin asal mein barha, numbers ke
+  saath). Calibration final pass nahi hai; 85 wali shart waisi ki
+  waisi hai, final test asli users ke naye jumlon par hoga. Agla
+  idea: board demo output (inference_us/free heap) ya asli users
+  ke jumle; model side par sequence feature ya ensemble, ya epochs
+  200 try karna (160 se faida mila hai).

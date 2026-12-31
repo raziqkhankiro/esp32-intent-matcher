@@ -489,9 +489,15 @@ def main():
             # 0.708 vs th 0.70 - fragile). Capped below 1 so it can
             # never outweigh one extra correct command.
             margin = min(min_valid - th, th - max_ood)
+            # Gap tie-break (2026-12-31 14:14 run): balanced margin
+            # alone picked seed 61 (margin 0.067, gap 0.221, max_ood
+            # 0.546) over seed 113 (margin 0.058, gap 0.360, max_ood
+            # 0.398) - the latter is safer against false accepts,
+            # which matter more than a rejected command. Small gap
+            # term, total bonus still capped below one correct.
             score = (correct - 2 * max(0.0, 0.70 - th) * 10
                      - 5 * (len(reg_pos) - reg_pass)
-                     + min(0.9, max(0.0, margin))
+                     + min(0.9, max(0.0, margin) + 0.25 * max(0.0, gap))
                      if bad == 0 else -1000 - bad * 10 + correct)
             if best_ is None or score > best_[0]:
                 best_ = (score, float(th), correct, wrong,
@@ -521,6 +527,11 @@ def main():
     # would (one permutation per epoch), so dataset, teacher and
     # batch order - and therefore each trained candidate - are
     # identical to the full sweep.
+    # Student epochs 120 -> 160 (2026-12-31 14:14 run): headline is
+    # already 64/64, testing whether longer student training widens
+    # the balanced margin (was 0.058, seed 113) without breaking
+    # regression. Skipped-seed RNG advance below must match.
+    STUDENT_EPOCHS = 160
     subset = os.environ.get("SEED_SUBSET")
     subset = {int(s) for s in subset.split(",")} if subset else None
     # Extra seeds appended 2026-12-31 12:27 run (after the original
@@ -531,12 +542,12 @@ def main():
                  2, 13, 19, 31, 47, 61,
                  83, 97, 101, 113):
         if subset is not None and seed not in subset:
-            for _ in range(120):
+            for _ in range(STUDENT_EPOCHS):
                 rng.permutation(len(y))
             print(f"  student seed={seed}: skipped (SEED_SUBSET)", flush=True)
             continue
         cand = IntentNet(seed=seed)
-        run_epochs(cand, 120, soft_all=soft_all.astype(np.float32))
+        run_epochs(cand, STUDENT_EPOCHS, soft_all=soft_all.astype(np.float32))
         p_qc, p_qo, p_qr = quantized_probs(cand)
         result = calibrate(p_qc, p_qo, p_qr)
         sweep.append(dict(seed=seed, score=round(float(result[0]), 2),
