@@ -31,34 +31,31 @@
  "margin_min": 0.15,
  "ood_rejected_int8": 1.0,
  "ood_count": 40,
- "student_seed": 3,
+ "student_seed": 113,
  "seed_sweep": [
   {
-   "seed": 3,
-   "score": 64.0,
-   "threshold": 0.7,
-   "calib_correct_int8": 64,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0,
-   "regression_positives": 5
-  },
-  {
    "seed": 43,
-   "score": 64.0,
+   "score": 64.02,
    "threshold": 0.7,
    "calib_correct_int8": 64,
    "calib_wrong_function": 0,
    "calib_unrelated_accepted": 0,
-   "regression_positives": 5
+   "regression_positives": 5,
+   "separation_gap": 0.289,
+   "min_valid_conf": 0.721,
+   "max_ood_conf": 0.431
   },
   {
    "seed": 11,
-   "score": 63.8,
+   "score": 63.81,
    "threshold": 0.69,
    "calib_correct_int8": 64,
    "calib_wrong_function": 0,
    "calib_unrelated_accepted": 0,
-   "regression_positives": 5
+   "regression_positives": 5,
+   "separation_gap": 0.287,
+   "min_valid_conf": 0.697,
+   "max_ood_conf": 0.41
   },
   {
    "seed": 61,
@@ -67,9 +64,27 @@
    "calib_correct_int8": 64,
    "calib_wrong_function": 0,
    "calib_unrelated_accepted": 0,
-   "regression_positives": 5
+   "regression_positives": 5,
+   "separation_gap": 0.247,
+   "min_valid_conf": 0.685,
+   "max_ood_conf": 0.438
+  },
+  {
+   "seed": 113,
+   "score": 64.06,
+   "threshold": 0.7,
+   "calib_correct_int8": 64,
+   "calib_wrong_function": 0,
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5,
+   "separation_gap": 0.278,
+   "min_valid_conf": 0.758,
+   "max_ood_conf": 0.481
   }
  ],
  "regression_positives": 5,
+ "separation_gap": 0.278,
+ "min_valid_conf": 0.758,
+ "max_ood_conf": 0.481,
  "note": "calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only"
 }

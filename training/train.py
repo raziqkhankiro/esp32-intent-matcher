@@ -443,6 +443,21 @@ def main():
         """Best (score, threshold, correct, wrong, rejected, false_acc)
         for one candidate's INT8 probabilities. Wrong function and
         false-accept are constrained to 0 first, never traded off."""
+        # Separation margin (2026-12-31 13:14 run): gap between the
+        # weakest correctly-classified guard-passing calib command and
+        # the strongest guard-passing OOD phrase. Headline is already
+        # 64/64, so a wider gap is the real robustness improvement;
+        # threshold itself is never lowered to fake a margin.
+        valid_confs = [float(p_cal[i].max()) for i in range(len(calib))
+                       if p_cal[i].argmax() == calib_y[i]
+                       and accepted(p_cal[i], known_calib[i], 0.0,
+                                    calib_texts[i])]
+        ood_confs = [float(p_ood_[i].max()) for i in range(len(OOD_PHRASES))
+                     if accepted(p_ood_[i], known_ood[i], 0.0,
+                                 OOD_PHRASES[i])]
+        min_valid = min(valid_confs) if valid_confs else 0.0
+        max_ood = max(ood_confs) if ood_confs else 0.0
+        gap = min_valid - max_ood
         best_ = None
         for th in np.arange(0.30, 0.99, 0.01):
             correct = wrong = rejected_good = 0
@@ -467,12 +482,21 @@ def main():
             # Each broken regression positive costs 5, so a seed that
             # keeps regression 19/19 beats a higher-calib seed that
             # breaks a known-good command.
+            # Balanced-margin bonus: distance from threshold to the
+            # nearest failure on either side. Raw gap alone misleads
+            # when min_valid sits just above the 0.70 threshold floor
+            # (2026-12-31 13:14: seed 83 gap 0.323 but min_valid
+            # 0.708 vs th 0.70 - fragile). Capped below 1 so it can
+            # never outweigh one extra correct command.
+            margin = min(min_valid - th, th - max_ood)
             score = (correct - 2 * max(0.0, 0.70 - th) * 10
                      - 5 * (len(reg_pos) - reg_pass)
+                     + min(0.9, max(0.0, margin))
                      if bad == 0 else -1000 - bad * 10 + correct)
             if best_ is None or score > best_[0]:
                 best_ = (score, float(th), correct, wrong,
-                         rejected_good, int(false_accept), int(reg_pass))
+                         rejected_good, int(false_accept), int(reg_pass),
+                         float(gap), float(min_valid), float(max_ood))
         return best_
 
     def quantized_probs(m):
@@ -504,7 +528,8 @@ def main():
     # original 10 all capped at calib 63/64, try fresh inits with the
     # same data/teacher. Use SEED_SUBSET to train only the new ones.
     for seed in (3, 17, 29, 43, 5, 11, 23, 37, 53, 71,
-                 2, 13, 19, 31, 47, 61):
+                 2, 13, 19, 31, 47, 61,
+                 83, 97, 101, 113):
         if subset is not None and seed not in subset:
             for _ in range(120):
                 rng.permutation(len(y))
@@ -519,11 +544,15 @@ def main():
                           calib_correct_int8=result[2],
                           calib_wrong_function=result[3],
                           calib_unrelated_accepted=result[5],
-                          regression_positives=result[6]))
+                          regression_positives=result[6],
+                          separation_gap=round(result[7], 3),
+                          min_valid_conf=round(result[8], 3),
+                          max_ood_conf=round(result[9], 3)))
         print(f"  student seed={seed}: INT8 calib correct={result[2]} "
               f"wrong={result[3]} unrelated_accepted={result[5]} "
-              f"reg_pos={result[6]}/5 "
-              f"threshold={result[1]:.2f} score={result[0]:.1f}", flush=True)
+              f"reg_pos={result[6]}/5 gap={result[7]:.3f} "
+              f"min_valid={result[8]:.3f} max_ood={result[9]:.3f} "
+              f"threshold={result[1]:.2f} score={result[0]:.2f}", flush=True)
         if best is None or (result[0], result[1]) > (best[0], best[1]):
             model, best, chosen_seed = cand, result, seed
     print(f"chosen student seed={chosen_seed}")
@@ -532,7 +561,8 @@ def main():
     # above (shipped model), on UNSEEN phrasings + out-of-scope phrases.
     p_calib = model.probs(calib_texts)
     p_ood = model.probs(OOD_PHRASES)
-    _, threshold, correct, wrong, rejected_good, false_accept, reg_pass = best
+    _, threshold, correct, wrong, rejected_good, false_accept, reg_pass, \
+        gap, min_valid, max_ood = best
     for th in (0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
         # curve shown for the INT8 (shipped) probabilities
         p_qc, p_qo, _p_qr = quantized_probs(model)
@@ -572,6 +602,9 @@ def main():
                    ood_count=len(OOD_PHRASES),
                    student_seed=chosen_seed, seed_sweep=sweep,
                    regression_positives=reg_pass,
+                   separation_gap=round(gap, 3),
+                   min_valid_conf=round(min_valid, 3),
+                   max_ood_conf=round(max_ood, 3),
                    note="calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only")
     os.makedirs(f"{ROOT}/models", exist_ok=True)
     json.dump(metrics, open(f"{ROOT}/models/metrics.json", "w"), indent=1)

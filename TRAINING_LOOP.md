@@ -22,13 +22,13 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 12:14 run, seed 3,
-  subset sweep 11/3/43/61 sab 64/64): threshold 0.70, 64/64 correct
-  accepted, 0 wrong, 0/40 unrelated accepted, INT8 argmax accuracy
-  100%. Regression 19/19 pass. "thandak ke liye ac on karo" conf
-  0.665 -> 0.753 accepted; sab se ooncha guard-passing OOD ab
-  0.533 hai (pehle ek gaane-wala sawaal 0.774 par threshold rok
-  raha tha).
+- Calibration (INT8 shipped model par, 2026-12-31 13:14 run, seed
+  113): threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40
+  unrelated accepted, INT8 argmax accuracy 100%. Regression 19/19
+  pass. Separation gap 0.278 (min valid conf 0.758, sab se ooncha
+  guard-passing OOD 0.481); purana best seed 3 gap 0.220 tha
+  (0.753 / 0.533). Selection ab balanced margin par hai (threshold
+  se dono taraf ki qareebi doori), sirf raw gap par nahi.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -199,3 +199,22 @@ mein ye file update karo.
   naye jumlon par hoga. Agla idea: board demo output (inference_us/
   free heap) ya asli users ke jumle; model side par ab margin
   barhana (calib min conf vs OOD max) ya sequence feature.
+- 2026-12-31 13:14 PKT run: margin barhana. Selection mein
+  separation gap joda, fresh seeds 83/97/101/113 list ke akhir mein.
+  Pehla batch (3/83/97/101) SIGTERM se ruka, natije mil gaye: sab
+  64/64 lekin seed 83 ka raw gap 0.323 hote hue min_valid 0.708
+  threshold 0.70 ke bilkul qareeb tha - raw gap gumrah karta hai.
+  Selection balanced margin (min(min_valid-th, th-max_ood)) par
+  theek ki, doosra batch 11/43/61/113 mukammal hua: sab 64/64,
+  wrong 0, unrelated 0/40, reg_pos 5/5. Chosen seed 113, th 0.70,
+  gap 0.278 (min_valid 0.758, max_ood 0.481) purane seed 3 ke
+  0.220 (0.753/0.533) se behtar har pehlu mein. Regression 19/19.
+  Firmware compile OK: flash 374,345 B, static RAM 19,832 B.
+  Merged bin (0x0) aur bundle zip goal files mein refresh hue.
+  GitHub snapshot push is run mein try kiya; natija sync record se
+  confirm hoga. Sahi ko behtari ka message bheja (margin asal mein
+  barha, numbers ke saath). Calibration final pass nahi hai; 85
+  wali shart waisi ki waisi hai, final test asli users ke naye
+  jumlon par hoga. Agla idea: board demo output (inference_us/free
+  heap) ya asli users ke jumle; model side par sequence feature
+  ya ensemble, seed sweep se margin ab ahista barh raha hai.
