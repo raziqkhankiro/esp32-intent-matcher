@@ -58,8 +58,13 @@ mein ye file update karo.
    calib gir gaya (neeche run log), change wapas liya.
    DONE 2026-12-31 09:14: 10 seeds bina data change ke, best
    phir 63/64 (seed 11, th 0.78); seed sweep ab train.py mein
-   10 seeds hai. Agla: purpose-clause bohat kam rate (5-8%) +
-   "ke liye" wale OOD hard negatives.
+   10 seeds hai.
+   TRIED 2026-12-31 10:14/11:14: purpose-clause 6% + ke-liye
+   OOD negatives par calib 64/64 lekin regression 18/19 (sab
+   seeds reg 4/5, threshold 0.86+), change wapas liya, purana
+   best restore. Agla: OOD threshold-push ki wajah dhoondo, ya
+   ensemble/sequence feature. Poora sweep run limit se lamba
+   hai - SEED_SUBSET batches use karo.
 6. Ensemble do chhote model, vote + margin.
 7. Sequence feature: pehla/akhri lafz embedding alag se.
 
@@ -124,3 +129,28 @@ mein ye file update karo.
   record se confirm hoga, approval na mile to push pending
   rahega aur sync record advance nahi hoga. Calibration final
   pass nahi hai; 85 wali shart waisi ki waisi hai.
+- 2026-12-31 10:14 + 11:14 PKT runs: "ke liye" purpose-clause
+  kam rate (6%, ON intents) + "ke liye" OOD hard negatives (300)
+  lagaya. Calib 64/64 (seed 23, th 0.86, wrong 0, unrelated 0/40)
+  lekin regression 18/19: "light on karo na" conf 0.767 < th 0.86
+  reject ho gaya. Selection mein regression positives (5 known-good
+  commands, har toota positive -5) jode, phir poora 10-seed sweep
+  dobara verify kiya: seeds 3/17/29/43/5/11/23/37/53/71 calib
+  61/44/46/58/62/40/64/63/62/59, sab ke sab reg_pos 4/5 aur
+  threshold 0.86-0.97 - purpose change ne OOD separation kharab
+  kar ke threshold upar dhakel diya, koi seed regression 19/19
+  nahi de saka. Change WAPAS liya: purpose augmentation aur
+  ke-liye OOD negatives train.py se hataye, purana best (seed 11,
+  th 0.78, calib 63/64) GitHub commit 0a137bc se restore kiya
+  (model.h, metrics.json; intent_int8.bin model.h se dobara
+  banaya), regression dobara 19/19 pass verify kiya. Firmware
+  bin/zip goal files mein wahi purana best hai, refresh nahi
+  kiya. Train.py mein do cheezen reh gayin: regression-positive
+  selection constraint, aur SEED_SUBSET env (subset seeds train
+  karna, skipped seeds RNG advance kar ke exact replication;
+  poora 10-seed sweep ~30 minute ki run limit se zyada leta hai,
+  is liye subset batches use karo). Sahi ko message nahi bheja
+  (koi behtari nahi). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai. Agla idea: purpose-clause is tareeqe
+  se nahi; pehle ye dekho ke kaun si OOD phrase threshold upar
+  dhakelti hai, ya sequence feature / ensemble try karo.
