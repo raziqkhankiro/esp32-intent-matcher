@@ -22,13 +22,13 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 18:14 run, seed
-  127, student epochs 160, purpose-clause augmentation ke saath):
+- Calibration (INT8 shipped model par, 2026-12-31 19:14 run, seed
+  127, student epochs 160, purpose-clause augmentation 25% ke saath):
   threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.451 (min valid conf 0.851, sab se ooncha
-  guard-passing OOD 0.401); purana best (seed 113, 14:14 run)
-  gap 0.360 tha (0.758 / 0.398). Balanced margin 0.058 -> 0.151.
+  Separation gap 0.501 (min valid conf 0.853, sab se ooncha
+  guard-passing OOD 0.352); purana best (18:14 run, purpose 18%)
+  gap 0.451 tha (0.851 / 0.401). Balanced margin 0.151 -> 0.153.
   Selection balanced margin + 0.25*gap tie-break par hai.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
@@ -323,3 +323,21 @@ mein ye file update karo.
   (inference_us/free heap) ya asli users ke jumle; model side par
   ab sequence feature ya ensemble, ya purpose rate barha kar
   (18% -> 25%) margin aur check karna.
+- 2026-12-31 19:14 PKT run: purpose-clause rate 18% -> 25%
+  (ON intents, calib phrase train nahi ki). Subset seeds
+  43/61/113/127: sab 64/64, wrong 0, unrelated 0/40, reg_pos 5/5,
+  threshold 0.70. Gaps 0.453/0.402/0.461/0.501, min_valid 0.824/
+  0.860/0.849/0.853, max_ood 0.371/0.458/0.388/0.352. Chosen seed
+  127, score 64.28 (purana best 64.26), gap 0.451 -> 0.501,
+  min_valid 0.851 -> 0.853, max_ood 0.401 -> 0.352, balanced
+  margin 0.151 -> 0.153 - har pehlu barabar ya behtar, asal
+  behtari mani. Regression 19/19 pass. Firmware compile OK: flash
+  374,345 B, static RAM 19,832 B. Merged bin (0x0) aur bundle zip
+  goal files mein refresh hue. GitHub snapshot push is run mein
+  try kiya; natija sync record se confirm hoga. Sahi ko behtari ka
+  message bheja (asal behtari hai, numbers ke saath). Calibration
+  final pass nahi hai; 85 wali shart waisi ki waisi hai, final
+  test asli users ke naye jumlon par hoga. Agla idea: board demo
+  output (inference_us/free heap) ya asli users ke jumle; model
+  side par purpose rate 25% -> 32% check karna, ya sequence
+  feature / ensemble.

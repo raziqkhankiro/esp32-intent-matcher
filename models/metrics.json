@@ -35,56 +35,56 @@
  "seed_sweep": [
   {
    "seed": 43,
-   "score": 63.27,
-   "threshold": 0.65,
-   "calib_correct_int8": 64,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0,
-   "regression_positives": 5,
-   "separation_gap": 0.409,
-   "min_valid_conf": 0.819,
-   "max_ood_conf": 0.41
-  },
-  {
-   "seed": 61,
-   "score": 64.22,
-   "threshold": 0.7,
-   "calib_correct_int8": 64,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0,
-   "regression_positives": 5,
-   "separation_gap": 0.348,
-   "min_valid_conf": 0.836,
-   "max_ood_conf": 0.488
-  },
-  {
-   "seed": 113,
    "score": 64.24,
    "threshold": 0.7,
    "calib_correct_int8": 64,
    "calib_wrong_function": 0,
    "calib_unrelated_accepted": 0,
    "regression_positives": 5,
-   "separation_gap": 0.37,
-   "min_valid_conf": 0.849,
-   "max_ood_conf": 0.479
+   "separation_gap": 0.453,
+   "min_valid_conf": 0.824,
+   "max_ood_conf": 0.371
   },
   {
-   "seed": 127,
+   "seed": 61,
    "score": 64.26,
    "threshold": 0.7,
    "calib_correct_int8": 64,
    "calib_wrong_function": 0,
    "calib_unrelated_accepted": 0,
    "regression_positives": 5,
-   "separation_gap": 0.451,
-   "min_valid_conf": 0.851,
-   "max_ood_conf": 0.401
+   "separation_gap": 0.402,
+   "min_valid_conf": 0.86,
+   "max_ood_conf": 0.458
+  },
+  {
+   "seed": 113,
+   "score": 64.26,
+   "threshold": 0.7,
+   "calib_correct_int8": 64,
+   "calib_wrong_function": 0,
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5,
+   "separation_gap": 0.461,
+   "min_valid_conf": 0.849,
+   "max_ood_conf": 0.388
+  },
+  {
+   "seed": 127,
+   "score": 64.28,
+   "threshold": 0.7,
+   "calib_correct_int8": 64,
+   "calib_wrong_function": 0,
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5,
+   "separation_gap": 0.501,
+   "min_valid_conf": 0.853,
+   "max_ood_conf": 0.352
   }
  ],
  "regression_positives": 5,
- "separation_gap": 0.451,
- "min_valid_conf": 0.851,
- "max_ood_conf": 0.401,
+ "separation_gap": 0.501,
+ "min_valid_conf": 0.853,
+ "max_ood_conf": 0.352,
  "note": "calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only"
 }
