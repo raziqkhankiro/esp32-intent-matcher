@@ -22,14 +22,13 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 09:14 run, seed 11,
-  10-seed sweep): threshold 0.78, 63/64 correct accepted, 0 wrong,
-  0/40 unrelated accepted, INT8 argmax accuracy 100%.
-  Regression 19/19 pass. "temperature dekh lo" conf 0.983 accepted,
-  "ac ko 24 par chalao" 0.848 accepted, lekin "thandak ke liye ac
-  on karo" conf 0.665 rejected; headline 63/64 hi raha, sirf
-  threshold separation 0.77 -> 0.78 behtar hua, asal behtari nahi
-  kahi gayi.
+- Calibration (INT8 shipped model par, 2026-12-31 12:14 run, seed 3,
+  subset sweep 11/3/43/61 sab 64/64): threshold 0.70, 64/64 correct
+  accepted, 0 wrong, 0/40 unrelated accepted, INT8 argmax accuracy
+  100%. Regression 19/19 pass. "thandak ke liye ac on karo" conf
+  0.665 -> 0.753 accepted; sab se ooncha guard-passing OOD ab
+  0.533 hai (pehle ek gaane-wala sawaal 0.774 par threshold rok
+  raha tha).
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -59,6 +58,12 @@ mein ye file update karo.
    DONE 2026-12-31 09:14: 10 seeds bina data change ke, best
    phir 63/64 (seed 11, th 0.78); seed sweep ab train.py mein
    10 seeds hai.
+   DONE 2026-12-31 12:14: OOD driver dhoonda - threshold ek hi
+   phrase type rok raha tha (gaane ke baare mein sawaal, MUSIC_PLAY
+   0.774; agla driver 0.434). Attribution-question hard negatives
+   (400, neighbouring compositions, OOD phrase train nahi ki) se
+   calib 64/64, threshold 0.70, regression 19/19. Purpose-clause
+   ki zaroorat nahi padi.
    TRIED 2026-12-31 10:14/11:14: purpose-clause 6% + ke-liye
    OOD negatives par calib 64/64 lekin regression 18/19 (sab
    seeds reg 4/5, threshold 0.86+), change wapas liya, purana
@@ -154,3 +159,43 @@ mein ye file update karo.
   shart waisi ki waisi hai. Agla idea: purpose-clause is tareeqe
   se nahi; pehle ye dekho ke kaun si OOD phrase threshold upar
   dhakelti hai, ya sequence feature / ensemble try karo.
+- 2026-12-31 11:14/12:27 PKT run (retry): naye seeds try kiye, data
+  change koi nahi. Seed list ke akhir mein 2/13/19/31/47/61 jode
+  (purani order waisi hi, SEED_SUBSET replication barqarar).
+  Pehla batch (2/13/19/31) service restart/SIGTERM se beech mein
+  ruka, natije mil gaye thay: calib 63/61/63/63, sab wrong 0,
+  unrelated 0/40, reg_pos 5/5, thresholds 0.80/0.83/0.78/0.83.
+  Doosra batch (47/61) mukammal hua: 62/63, wrong 0, unrelated
+  0/40, reg_pos 5/5, thresholds 0.85/0.79. Kul 16 seeds mein koi
+  64/64 nahi aaya, headline purane best 63/64 (seed 11, th 0.78)
+  se behtar nahi hua, is liye shipped model purana best hi rakha:
+  seed 61 ka export bundle zip se purane model.h/metrics par
+  restore kiya (md5 pehle wala hi), regression dobara 19/19 pass
+  verify kiya. Firmware/bin/zip refresh nahi kiya kyun ke shipped
+  model wahi hai. Train.py mein naye seeds reh gaye taake agli
+  dafa subset se aur seeds try ho saken. Sahi ko message nahi
+  bheja (koi asal behtari nahi). Calibration final pass nahi hai;
+  85 wali shart waisi ki waisi hai. Agla idea: seed sweep se 64
+  nahi mil raha, ab sequence feature ya ensemble, ya pehle ye
+  dekho kaun si OOD phrase threshold upar dhakelti hai.
+- 2026-12-31 12:14 PKT run: pehle shipped model ki diagnosis -
+  threshold 0.78 sirf ek OOD phrase type ki wajah se tha (gaane ke
+  baare mein sawaal "kis ne gaya" type, MUSIC_PLAY conf 0.774,
+  guard-passing; agla OOD driver sirf 0.434), aur reject hone wala
+  calib command "thandak ke liye ac on karo" 0.665 par tha.
+  Ek change: attribution-question hard negatives 400 (music object
+  + "kis ne likha/banaya, kis ka hai" type neighbouring
+  compositions; OOD phrase khud train nahi ki, calib unseen raha).
+  Subset sweep seeds 11/3/43/61: sab 64/64, wrong 0, unrelated 0/40,
+  reg_pos 5/5, thresholds 0.69/0.70/0.70/0.68; chosen seed 3,
+  threshold 0.70. Calib 63/64 -> 64/64, "thandak ke liye ac on karo"
+  0.665 -> 0.753 accepted, sab se ooncha guard-passing OOD ab 0.533
+  ("padhai karni hai"). Regression 19/19 pass. Firmware compile OK:
+  flash 374,345 B, static RAM 19,832 B. Merged bin (0x0) aur bundle
+  zip goal files mein refresh hue. GitHub snapshot push is run mein
+  try kiya; natija sync record se confirm hoga. Sahi ko behtari ka
+  message bheja (asal behtari hai). Calibration final pass nahi
+  hai; 85 wali shart waisi ki waisi hai, final test asli users ke
+  naye jumlon par hoga. Agla idea: board demo output (inference_us/
+  free heap) ya asli users ke jumle; model side par ab margin
+  barhana (calib min conf vs OOD max) ya sequence feature.

@@ -22,97 +22,54 @@
  "int8_weight_bytes": 27856,
  "calib_accuracy_float": 1.0,
  "calib_accuracy_int8": 1.0,
- "calib_correct": 63,
+ "calib_correct": 64,
  "calib_wrong_function": 0,
- "calib_good_rejected": 1,
+ "calib_good_rejected": 0,
  "calib_unrelated_accepted": 0,
- "threshold": 0.7800000000000005,
+ "threshold": 0.7000000000000004,
  "known_ratio_min": 0.5,
  "margin_min": 0.15,
  "ood_rejected_int8": 1.0,
  "ood_count": 40,
- "student_seed": 11,
+ "student_seed": 3,
  "seed_sweep": [
   {
    "seed": 3,
-   "score": 63.0,
-   "threshold": 0.76,
-   "calib_correct_int8": 63,
+   "score": 64.0,
+   "threshold": 0.7,
+   "calib_correct_int8": 64,
    "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
-  },
-  {
-   "seed": 17,
-   "score": 62.0,
-   "threshold": 0.86,
-   "calib_correct_int8": 62,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
-  },
-  {
-   "seed": 29,
-   "score": 61.0,
-   "threshold": 0.87,
-   "calib_correct_int8": 61,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5
   },
   {
    "seed": 43,
-   "score": 63.0,
-   "threshold": 0.77,
-   "calib_correct_int8": 63,
+   "score": 64.0,
+   "threshold": 0.7,
+   "calib_correct_int8": 64,
    "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
-  },
-  {
-   "seed": 5,
-   "score": 59.0,
-   "threshold": 0.87,
-   "calib_correct_int8": 59,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5
   },
   {
    "seed": 11,
-   "score": 63.0,
-   "threshold": 0.78,
-   "calib_correct_int8": 63,
+   "score": 63.8,
+   "threshold": 0.69,
+   "calib_correct_int8": 64,
    "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5
   },
   {
-   "seed": 23,
-   "score": 58.0,
-   "threshold": 0.89,
-   "calib_correct_int8": 58,
+   "seed": 61,
+   "score": 63.6,
+   "threshold": 0.68,
+   "calib_correct_int8": 64,
    "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
-  },
-  {
-   "seed": 37,
-   "score": 59.0,
-   "threshold": 0.87,
-   "calib_correct_int8": 59,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
-  },
-  {
-   "seed": 53,
-   "score": 63.0,
-   "threshold": 0.76,
-   "calib_correct_int8": 63,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
-  },
-  {
-   "seed": 71,
-   "score": 63.0,
-   "threshold": 0.75,
-   "calib_correct_int8": 63,
-   "calib_wrong_function": 0,
-   "calib_unrelated_accepted": 0
+   "calib_unrelated_accepted": 0,
+   "regression_positives": 5
   }
  ],
+ "regression_positives": 5,
  "note": "calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only"
 }
