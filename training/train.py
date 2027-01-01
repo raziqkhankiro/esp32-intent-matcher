@@ -255,6 +255,69 @@ def make_dataset(per_intent=1200):
         else:
             text = f"ye wala {o} {a} batao"
         data.append((text, unk))
+    # Quantity-question hard negatives (2026-12-31 23:14 run):
+    # diagnosis of the shipped model (seed 113, purpose 32%) shows
+    # guard-passing OOD is empty, but raw confidence on quantity
+    # questions about non-device things is very high - e.g. battery /
+    # petrol type phrases score GET_TEMPERATURE 0.98/0.97 and are
+    # stopped only by the unknown-words guard. "kitna/kitni hai"
+    # alone must not mean temperature when the object is not a
+    # device/room. Neighbouring compositions only; the OOD phrases
+    # themselves (and their objects battery/petrol/bill/paise) are
+    # NOT trained on, so calibration stays an unseen check.
+    # Separate RNG so the main dataset/teacher sequence is
+    # undisturbed.
+    r4 = np.random.default_rng(123)
+    qty_objs = ["charge", "tank", "paani", "aata", "cheeni", "doodh",
+                "chawal", "balance", "data", "signal", "khana", "chai",
+                "tel", "gas", "namak", "sabzi", "phal", "roti"]
+    qty_patterns = ["{o} kitna bacha hai", "{o} kitni bachi hai",
+                    "{o} kitna reh gaya hai", "{o} ka level kitna hai",
+                    "{o} kitna hai abhi", "mere paas {o} kitna hai",
+                    "{o} kitni reh gayi hai", "ghar mein {o} kitna hai",
+                    "{o} khatam honay mein kitna hai",
+                    "{o} aur kitna chahiye"]
+    for _ in range(400):
+        o = qty_objs[r4.integers(0, len(qty_objs))]
+        pat = qty_patterns[r4.integers(0, len(qty_patterns))]
+        data.append((pat.format(o=o), unk))
+    # Non-device imperative hard negatives (2027-01-01 04:14 run):
+    # diagnosis of the shipped model shows the highest raw OOD
+    # confidence (0.484) comes from imperative "likh do / start karo"
+    # type phrases about non-device things - an imperative verb alone
+    # must not mean a device command when the object is not one of
+    # ours (incl. unsupported devices like tv/computer/fridge).
+    # Neighbouring compositions only; OOD phrases and their objects
+    # (chai/photo/taxi/gaari/note/film/kapre...) are NOT trained on,
+    # so calibration stays an unseen check. Separate RNG so the main
+    # dataset/teacher sequence is undisturbed.
+    r6 = np.random.default_rng(4242)
+    imp_pairs = [
+        ("khat", "likh do"), ("homework", "kar do"),
+        ("safai", "kar do"), ("bartan", "dho do"),
+        ("cycle", "theek kar do"), ("computer", "start karo"),
+        ("computer", "band karo"), ("tv", "band karo"),
+        ("tv", "on karo"), ("fridge", "band karo"),
+        ("message", "likh do"), ("email", "bhej do"),
+        ("list", "bana do"), ("drawing", "bana do"),
+        ("painting", "bana do"), ("khidki", "khol do"),
+        ("khidki", "band karo"), ("parda", "laga do"),
+        ("engine", "start karo"), ("generator", "start karo"),
+        ("generator", "band karo"), ("motorcycle", "start karo"),
+        ("car", "start karo"), ("printer", "on karo"),
+        ("laptop", "band karo"), ("laptop", "start karo"),
+        ("camera", "on karo"), ("tasveer", "kheench do"),
+        ("khana", "bana do"), ("nashta", "bana do"),
+        ("daftar", "phone karo"), ("bhai", "bula do"),
+        ("samaan", "order kar do"), ("kitab", "la do"),
+        ("paani", "la do"), ("kursi", "la do"),
+    ]
+    imp_forms = ["{o} {v}", "zara {o} {v}", "{o} {v} please",
+                 "bhai {o} {v}", "{o} {v} abhi"]
+    for _ in range(400):
+        o, v = imp_pairs[r6.integers(0, len(imp_pairs))]
+        pat = imp_forms[r6.integers(0, len(imp_forms))]
+        data.append((pat.format(o=o, v=v), unk))
     # Purpose-clause augmentation, retry (2026-12-31 18:14 run):
     # diagnosis of the shipped model shows only ONE guard-passing OOD
     # phrase (0.398) and the gap is set by the weakest calib command,
@@ -281,6 +344,34 @@ def make_dataset(per_intent=1200):
         if name in purposes and r3.random() < 0.32:
             p = purposes[name][r3.integers(0, len(purposes[name]))]
             data[i] = (f"{p} ke liye {text}", ci)
+    # Emphatic "to" particle augmentation (2027-01-01 run): diagnosis
+    # of the shipped model shows the weakest calib commands are the
+    # "object to verb" phrasings (min_valid 0.813) - Roman Urdu "to"
+    # after the object never appears in training (only English "to"),
+    # so it dilutes confidence. Insert "to" after a leading object
+    # word in 25% of eligible non-UNKNOWN examples, in place. Any
+    # result that exactly matches a calibration or OOD phrase is
+    # skipped, so calibration stays unseen. Separate RNG so the main
+    # dataset/teacher sequence is undisturbed.
+    r5 = np.random.default_rng(2027)
+    calib_set = {ph.replace("<num>", n)
+                 for phrases in CALIB_TEMPLATES.values()
+                 for ph in phrases for n in ("24", "3")}
+    calib_set |= set(OOD_PHRASES)
+    to_objects = {"light", "batti", "lamp", "bulb", "roshni", "pankha",
+                  "fan", "ac", "alarm", "ghanti", "gaana", "gana",
+                  "music", "dhun", "song", "darwaza", "door", "gate",
+                  "temperature", "temp", "garmi", "status", "report",
+                  "halat"}
+    for i, (text, ci) in enumerate(data):
+        if INTENT_NAMES[ci] == "UNKNOWN":
+            continue
+        ws = text.split()
+        if len(ws) >= 2 and ws[0] in to_objects and ws[1] != "to" \
+                and r5.random() < 0.25:
+            cand = " ".join([ws[0], "to"] + ws[1:])
+            if cand not in calib_set:
+                data[i] = (cand, ci)
     rng.shuffle(data)
     return data
 
@@ -484,6 +575,16 @@ def main():
         min_valid = min(valid_confs) if valid_confs else 0.0
         max_ood = max(ood_confs) if ood_confs else 0.0
         gap = min_valid - max_ood
+        # Raw OOD (2027-01-01 07:14 run): highest non-UNKNOWN conf
+        # on OOD phrases BEFORE the known-words/object guards. The
+        # portion above max_ood is confidence only the guards are
+        # stopping; selection penalises that guard-dependence so a
+        # future change cannot quietly bring it back (it was 0.982
+        # raw vs 0.000 guard-passing before the quantity negatives).
+        raw_ood = max((float(p_ood_[i].max())
+                       for i in range(len(OOD_PHRASES))
+                       if p_ood_[i].argmax() != UNKNOWN_IDX),
+                      default=0.0)
         best_ = None
         for th in np.arange(0.30, 0.99, 0.01):
             correct = wrong = rejected_good = 0
@@ -524,6 +625,7 @@ def main():
             score = (correct - 2 * max(0.0, 0.70 - th) * 10
                      - 5 * (len(reg_pos) - reg_pass)
                      + min(0.9, max(0.0, margin) + 0.25 * max(0.0, gap))
+                     - 0.25 * max(0.0, raw_ood - max_ood)
                      if bad == 0 else -1000 - bad * 10 + correct)
             if best_ is None or score > best_[0]:
                 best_ = (score, float(th), correct, wrong,
@@ -569,10 +671,21 @@ def main():
     # epochs. Try them at 160 plus fresh inits, hunting a wider
     # separation gap than seed 113's 0.360 (min_valid 0.758,
     # max_ood 0.398). Use SEED_SUBSET to train only a batch.
+    # Fresh seeds appended 2027-01-01 07:14 run: current data
+    # (non-device imperative negatives) has only been tried on
+    # seeds 43/61/113/127; try fresh inits under the new
+    # raw-OOD-penalised selection, hunting a wider margin than
+    # seed 61 (min_valid 0.883, raw_ood 0.342). Use SEED_SUBSET.
+    # Fresh seeds appended 2027-01-01 08:14 run: one more seed
+    # batch under raw-OOD-penalised selection, hunting a wider
+    # balanced margin / lower raw OOD than seed 163
+    # (min_valid 0.872, raw_ood 0.226, score 64.33). Use SEED_SUBSET.
     for seed in (3, 17, 29, 43, 5, 11, 23, 37, 53, 71,
                  2, 13, 19, 31, 47, 61,
                  83, 97, 101, 113,
-                 127, 131, 139, 149):
+                 127, 131, 139, 149,
+                 151, 157, 163, 167,
+                 173, 179, 181, 191):
         if subset is not None and seed not in subset:
             for _ in range(STUDENT_EPOCHS):
                 rng.permutation(len(y))
@@ -582,7 +695,11 @@ def main():
         run_epochs(cand, STUDENT_EPOCHS, soft_all=soft_all.astype(np.float32))
         p_qc, p_qo, p_qr = quantized_probs(cand)
         result = calibrate(p_qc, p_qo, p_qr)
-        sweep.append(dict(seed=seed, score=round(float(result[0]), 2),
+        raw_ood = float(max((p_qo[i].max() for i in range(len(OOD_PHRASES))
+                             if p_qo[i].argmax() != UNKNOWN_IDX),
+                            default=0.0))
+        sweep.append(dict(seed=seed, raw_ood_max=round(raw_ood, 3),
+                          score=round(float(result[0]), 2),
                           threshold=round(result[1], 2),
                           calib_correct_int8=result[2],
                           calib_wrong_function=result[3],
@@ -595,9 +712,11 @@ def main():
               f"wrong={result[3]} unrelated_accepted={result[5]} "
               f"reg_pos={result[6]}/5 gap={result[7]:.3f} "
               f"min_valid={result[8]:.3f} max_ood={result[9]:.3f} "
+              f"raw_ood={raw_ood:.3f} "
               f"threshold={result[1]:.2f} score={result[0]:.2f}", flush=True)
         if best is None or (result[0], result[1]) > (best[0], best[1]):
             model, best, chosen_seed = cand, result, seed
+            chosen_raw_ood = raw_ood
     print(f"chosen student seed={chosen_seed}")
 
     # ---- threshold/counts are from the INT8 calibration in the sweep
@@ -648,6 +767,7 @@ def main():
                    separation_gap=round(gap, 3),
                    min_valid_conf=round(min_valid, 3),
                    max_ood_conf=round(max_ood, 3),
+                   raw_ood_max=round(chosen_raw_ood, 3),
                    note="calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only")
     os.makedirs(f"{ROOT}/models", exist_ok=True)
     json.dump(metrics, open(f"{ROOT}/models/metrics.json", "w"), indent=1)

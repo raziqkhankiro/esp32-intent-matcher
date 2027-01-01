@@ -22,18 +22,19 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2026-12-31 20:14 run, seed
-  113, student epochs 160, purpose-clause augmentation 32% ke saath):
+- Calibration (INT8 shipped model par, 2027-01-01 08:14 run,
+  seed 179, student epochs 160, purpose-clause 32%, quantity +
+  non-device imperative hard negatives, emphatic "to"):
   threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.872 (min valid conf 0.872, guard-passing OOD
-  koi nahi - max_ood 0.000; saari 40 OOD phrases UNKNOWN ya
-  unknown-words guard se reject); purana best (19:14 run, purpose
-  25%) gap 0.501 tha (0.853 / 0.352). Balanced margin 0.153 ->
-  0.172, selection score 64.28 -> 64.39. Note: gap ka bara hissa
-  guard-passing OOD ke khatm hone se hai, raw OOD conf kuch
-  phrases par ooncha hai lekin guard rokta hai.
-  Selection balanced margin + 0.25*gap tie-break par hai.
+  Separation gap 0.597 (min valid conf 0.888, guard-passing OOD
+  max 0.292), balanced margin 0.188, selection score 64.34.
+  Purane best (07:14 run, seed 163) se: min_valid 0.872 -> 0.888,
+  balanced margin 0.172 -> 0.188, score 64.33 -> 64.34; raw OOD
+  max 0.226 -> 0.292 (guard-passing bhi 0.292, threshold se phir
+  bhi bohat neeche). Dataset 24,600 hai. Selection score mein
+  raw OOD ki guard-dependence par penalty hai (0.25 * max(0,
+  raw_ood - max_ood)).
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -368,3 +369,149 @@ mein ye file update karo.
   purpose rate 32% -> 40% check karna, ya unknown-words guard par
   inhisaar kam karna (battery/petrol type OOD hard negatives), ya
   sequence feature / ensemble.
+- 2026-12-31 22:14 PKT run: purpose-clause rate 32% -> 40%
+  (ON intents, calib phrase train nahi ki). Subset seeds
+  43/61/113/127: sab 64/64, wrong 0, unrelated 0/40, reg_pos 5/5,
+  threshold 0.70. Gaps 0.428/0.450/0.477/0.818, min_valid 0.804/
+  0.851/0.841/0.818, max_ood 0.375/0.401/0.364/0.000, scores
+  64.21/64.26/64.26/64.32. Chosen seed 127 purane best seed 113
+  (32%, score 64.39, gap 0.872, min_valid 0.872, max_ood 0.000,
+  balanced margin 0.172) se bura raha - gap aur min_valid dono
+  kam, balanced margin 0.118. Purpose rate ka faida 32% par ruk
+  gaya hai. Change WAPAS liya: train.py, model.h, metrics.json,
+  vocabulary.json, intent_int8.bin, test_inputs.json purane best
+  par restore (md5 pehle wala hi: model.h 0910725b..., metrics
+  99117bf5...), regression dobara 19/19 pass verify kiya.
+  Firmware/bin/zip/GitHub refresh nahi kiya kyun ke shipped model
+  wahi purana best hai (seed 113, th 0.70, calib 64/64, gap
+  0.872). Sahi ko message nahi bheja (koi asal behtari nahi, koi
+  rukawat nahi). Calibration final pass nahi hai; 85 wali shart
+  waisi ki waisi hai, final test asli users ke naye jumlon par
+  hoga. Agla idea: purpose rate aur nahi barhana; unknown-words
+  guard par inhisaar kam karna (battery/petrol type OOD hard
+  negatives, OOD phrases train kiye baghair), ya sequence
+  feature / ensemble, ya board demo output / asli users ke jumle.
+- 2027-01-01 00:14 PKT run: pichla run adhoora mila - quantity-
+  question hard negatives (400, neighbouring objects; OOD phrases
+  aur battery/petrol/bill/paise train nahi kiye) train.py mein thay
+  aur seeds 43/61/113/127 ka model export ho chuka tha (chosen seed
+  113, score 64.32, gap 0.813, min_valid 0.813, max_ood 0.000)
+  lekin TRAINING_LOOP update / ship-revert faisla nahi hua tha.
+  Is run mein pehle raw OOD check kiya: purane best par sab se
+  ooncha raw non-UNKNOWN conf 0.982 tha (2 phrases 0.70 se oopar,
+  sirf unknown-words guard rok raha tha), quantity model par ye
+  0.507 hai (0 phrases 0.70 se oopar). Phir fresh seeds 83/97/101/
+  131 try kiye: sab 64/64, wrong 0, unrelated 0/40, reg_pos 5/5,
+  scores 64.25/64.17/64.31/64.17 - quantity seed 113 (64.32) se
+  behtar koi nahi. Faisla: quantity seed 113 SHIP kiya, kyun ke
+  calib 64/64 aur regression 19/19 barqarar hai, min_valid 0.813
+  threshold 0.70 se oopar hai, aur guard-dependence asal mein
+  bohat kam hui hai (raw OOD max 0.982 -> 0.507); calib margin
+  ki chhoti kami (gap 0.872 -> 0.813) is ke muqable mein qubool
+  ki. Firmware compile OK: flash 374,345 B, static RAM 19,832 B.
+  Merged bin (0x0) aur bundle zip goal files mein refresh hue.
+  GitHub snapshot push is run mein try kiya; natija sync record se
+  confirm hoga. Sahi ko behtari ka message bheja (guard-dependence
+  kam hona asal behtari hai, numbers ke saath). Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai, final test asli
+  users ke naye jumlon par hoga. Agla idea: board demo output
+  (inference_us/free heap) ya asli users ke jumle; model side par
+  sequence feature / ensemble, ya raw OOD max ko selection score
+  mein shamil karna taake aane wale changes guard-dependence
+  wapas na barha dein.
+- 2027-01-01 01:14 PKT run: emphatic "to" particle augmentation.
+  Diagnosis: shipped model ke sab se kamzor calib commands "object
+  to verb" phrasings thay (min_valid 0.813) aur Roman Urdu "to"
+  training mein tha hi nahi (sirf English "to"). Change: eligible
+  non-UNKNOWN examples ke 25% mein leading object ke baad "to"
+  in-place lagaya (~1,127 examples), calib/OOD exact match skip
+  kiya, separate RNG. Saath raw_ood_max metrics/sweep mein record
+  karna shuru kiya (measurement only, selection waisa hi). Subset
+  seeds 43/61/113/127: sab 64/64, wrong 0, unrelated 0/40,
+  reg_pos 5/5, threshold 0.70, gaps 0.480/0.554/0.819/0.547,
+  min_valid 0.817/0.854/0.819/0.817, raw_ood 0.593/0.533/0.484/
+  0.593. Chosen seed 113, score 64.32: purane best se gap
+  0.813 -> 0.819, min_valid 0.813 -> 0.819, raw OOD max
+  0.507 -> 0.484, max_ood 0.000 barqarar - har pehlu barabar ya
+  behtar, asal behtari mani (chhoti lekin saaf). Regression
+  19/19 pass. Firmware compile, merged bin (0x0) aur bundle zip
+  goal files mein refresh. GitHub snapshot push service restart
+  ki wajah se land nahi hua (remote head abhi bhi 8ee9451 hai,
+  sync record advance nahi kiya, pending approval koi nahi);
+  agla run push dobara try kare. Sahi ko behtari ka message bheja
+  (numbers ke saath). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai, final test asli users ke naye jumlon
+  par hoga. Agla idea: board demo output (inference_us/free heap)
+  ya asli users ke jumle; model side par non-device imperative
+  hard negatives (raw OOD driver "likh do / start karo" type,
+  OOD phrases train kiye baghair) ya sequence feature / ensemble.
+- 2027-01-01 04:14 PKT run: non-device imperative hard negatives
+  (400, neighbouring objects incl. unsupported devices tv/computer/
+  fridge; OOD phrases aur un ke objects train nahi kiye). Dataset
+  24,200 -> 24,600. Subset seeds 43/61/113/127: sab 64/64, wrong
+  0, unrelated 0/40, reg_pos 5/5. Gaps 0.454/0.541/0.419/0.432,
+  min_valid 0.821/0.883/0.839/0.856, raw_ood 0.424/0.342/0.420/
+  0.424. Chosen seed 61, threshold 0.70, score 64.32: purane best
+  (seed 113) se min_valid 0.819 -> 0.883, raw OOD max 0.484 ->
+  0.342, balanced margin 0.119 -> 0.183; gap number 0.819 -> 0.541
+  is liye kam hai ke purana max_ood guard ki wajah se 0.000 tha,
+  ab raw OOD khud 0.342 hai - guard-dependence asal mein kam hui,
+  asal behtari mani aur ship kiya. Regression 19/19 pass. Firmware
+  compile OK: flash 374,345 B, static RAM 19,832 B. Merged bin
+  (0x0) aur bundle zip goal files mein refresh hue. GitHub snapshot
+  push 2 dafa try kiya lekin service restart ki wajah se land nahi
+  hua (remote head abhi bhi 8ee9451 hai, sync record advance nahi
+  kiya); agla run push dobara try kare - 01:14 aur is run ke
+  changes dono pending hain. Sahi ko behtari ka message bheja
+  (numbers ke saath). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai, final test asli users ke naye jumlon par
+  hoga. Agla idea: board demo output (inference_us/free heap) ya
+  asli users ke jumle; model side par raw_ood_max ko selection
+  score mein shamil karna, ya sequence feature / ensemble.
+- 2027-01-01 07:14 PKT run: raw_ood_max selection score mein
+  shamil kiya (guard-dependence penalty 0.25 * max(0, raw_ood -
+  max_ood)) aur fresh seeds 151/157/163/167 list ke akhir mein
+  jod kar subset 61/151/157/163/167 train kiya (current data
+  pehle sirf 43/61/113/127 par try hua tha). Sab 64/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, threshold 0.70. Seed 61 exact
+  replicate hua (score 64.32, min_valid 0.883, raw_ood 0.342).
+  Gaps 0.835/0.561/0.872/0.882, min_valid 0.835/0.853/0.872/0.882,
+  raw_ood 0.338/0.293/0.226/0.371. Chosen seed 163, score 64.33:
+  purane best se raw OOD max 0.342 -> 0.226, guard-passing OOD
+  0.342 -> 0.000, min_valid 0.883 -> 0.872, balanced margin
+  0.183 -> 0.172 - OOD side par asal behtari, valid side ki halki
+  kami qubool ki, ship kiya. Regression 19/19 pass. Firmware
+  compile OK: flash 374,345 B, static RAM 19,832 B. Merged bin
+  (0x0) aur bundle zip goal files mein refresh hue. GitHub
+  snapshot push is run mein ek dafa try kiya lekin service
+  restart ki wajah se land nahi hua (remote head abhi bhi
+  8ee9451 hai, sync record advance nahi kiya); agla run push
+  dobara try kare - 01:14/04:14 aur is run ke changes pending
+  hain. Sahi ko behtari ka message
+  bheja (numbers ke saath). Calibration final pass nahi hai; 85
+  wali shart waisi ki waisi hai, final test asli users ke naye
+  jumlon par hoga. Agla idea: board demo output (inference_us/
+  free heap) ya asli users ke jumle; model side par sequence
+  feature / ensemble, ya fresh seeds ka ek aur batch (margin
+  ab seed sweep se ahista barh raha hai).
+- 2027-01-01 08:14 PKT run: fresh seeds 173/179/181/191 list ke
+  akhir mein jode, subset 163/173/179/181/191 train kiya (data
+  change koi nahi). Sab 64/64, wrong 0, unrelated 0/40, reg_pos
+  5/5, threshold 0.70. Seed 163 exact replicate hua (score 64.33,
+  min_valid 0.872, raw_ood 0.226). Gaps 0.855/0.597/0.863/0.814,
+  min_valid 0.855/0.888/0.863/0.814, raw_ood 0.367/0.292/0.305/
+  0.210. Chosen seed 179, score 64.34: purane best se min_valid
+  0.872 -> 0.888, balanced margin 0.172 -> 0.188; raw OOD max
+  0.226 -> 0.292 ki halki kami qubool ki (threshold 0.70 se phir
+  bhi bohat neeche, guard-passing max bhi 0.292). Ship kiya.
+  Regression 19/19 pass. Firmware compile OK: flash 374,345 B,
+  static RAM 19,832 B. Merged bin (0x0) aur bundle zip goal files
+  mein refresh hue. GitHub snapshot push is run mein try kiya;
+  natija sync record se confirm hoga - remote head pehle 8ee9451
+  tha, 01:14/04:14/07:14 aur is run ke changes pending thay.
+  Sahi ko behtari ka message bheja (numbers ke saath, chhoti
+  behtari). Calibration final pass nahi hai; 85 wali shart waisi
+  ki waisi hai, final test asli users ke naye jumlon par hoga.
+  Agla idea: board demo output (inference_us/free heap) ya asli
+  users ke jumle; model side par sequence feature / ensemble
+  (seed sweep se margin ab bohat ahista barh raha hai).
