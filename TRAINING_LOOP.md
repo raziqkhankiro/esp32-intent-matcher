@@ -18,27 +18,29 @@ mein ye file update karo.
   subwords (256 buckets x24) + hidden 80. Params 27,953 INT8.
 - Training: teacher (48/192) distillation, hard negatives (negated,
   question, past, two-command as UNKNOWN), typo augmentation 12%,
-  context clauses 45%, per-intent 1200, dataset 23,800,
+  context clauses 45%, per-intent 1200, dataset 25,000,
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2027-01-01 09:14-10:41
-  runs, seed 179, student epochs 160, purpose-clause 32%, quantity +
-  non-device imperative hard negatives, emphatic particles
-  to/bhi/hi kul 25%):
-  threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
+- Calibration (INT8 shipped model par, 2027-01-01 15:14 run,
+  seed 263, student epochs 160, purpose-clause 32%, quantity +
+  non-device imperative + relative-adjustment hard negatives,
+  emphatic particles to/bhi/hi kul 25%, repeat particles
+  phir/phir se/wapas 12%):
+  threshold 0.69, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.826 (min valid conf 0.826, guard-passing OOD
-  max 0.000), balanced margin 0.126, selection score 64.27,
-  raw OOD max 0.230. Purane best (08:14 run, seed 179, sirf "to")
-  se: min_valid 0.888 -> 0.826 aur balanced margin 0.188 -> 0.126
-  ki kami qubool ki, badle mein bhi/hi particle commands jo pehle
-  reject/UNKNOWN thay ("alarm bhi lagao" 0.555, "fan bhi band
-  karo" UNKNOWN, "ac hi on karo" UNKNOWN) ab 0.977-0.989 par
-  accept hote hain, aur raw OOD max 0.292 -> 0.230 hua.
-  Dataset 24,600 hai. Selection score mein raw OOD ki
-  guard-dependence par penalty hai (0.25 * max(0,
-  raw_ood - max_ood)).
+  Separation gap 0.413 (min valid conf 0.794, guard-passing OOD
+  max 0.381), balanced margin 0.104, selection score 63.88,
+  raw OOD max 0.888. Purane best (seed 251) se: min_valid
+  0.802 -> 0.794, threshold 0.70 -> 0.69 aur raw OOD max
+  0.767 -> 0.888 ki kami qubool ki, badle mein repeat-particle
+  jumle jo pehle UNKNOWN reject hote thay ("fan phir se chalao",
+  "gaana phir lagao", "gaana wapas lagao" waghera 10 mein se 8)
+  ab sahi function accept hote hain (0.897-0.997). Raw OOD
+  driver bill wala jumla hai, object guard use hamesha rokta hai,
+  lekin guard-dependence aur barhi hai. Dataset 25,000 hai.
+  Selection score mein raw OOD ki guard-dependence par penalty
+  hai (0.25 * max(0, raw_ood - max_ood)).
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -545,3 +547,119 @@ mein ye file update karo.
   (inference_us/free heap) ya asli users ke jumle; model side par
   sequence feature / ensemble, ya fresh seeds se min_valid wapas
   barhana bhi/hi ke saath.
+- 2027-01-01 11:14 PKT run: fresh seeds 223/227/229/233 list ke
+  akhir mein jode, data change koi nahi. Pehla batch
+  (179/211/223) SIGTERM se ruka: seed 179 exact replicate
+  (score 64.27, min_valid 0.826, raw_ood 0.230), 211 score 64.26,
+  223 score 63.85 (threshold 0.68, min_valid 0.817, raw_ood
+  0.358). Doosra batch (227/229/233) mukammal: sab 64/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, scores 64.23/62.25/64.23,
+  min_valid 0.802/0.744/0.792, raw_ood 0.296/0.333/0.254. Koi
+  fresh seed purane best seed 179 (score 64.27, min_valid 0.826,
+  raw_ood 0.230) se behtar nahi - asal behtari nahi mani, change
+  WAPAS liya: model.h/metrics/vocab/bin/test_inputs bundle zip se
+  purane best par restore (md5 pehle wala hi: model.h
+  9c3b84f5..., metrics b0ca1f5d...), regression dobara 19/19 pass
+  verify kiya. Train.py mein naye seeds reh gaye. Firmware/bin/
+  zip/GitHub refresh nahi kiya kyun ke shipped model wahi purana
+  best hai (seed 179, th 0.70, calib 64/64, gap 0.826). Sahi ko
+  message nahi bheja (koi asal behtari nahi, koi rukawat nahi).
+  Calibration final pass nahi hai; 85 wali shart waisi ki waisi
+  hai, final test asli users ke naye jumlon par hoga. Agla idea:
+  seed sweep se min_valid ab nahi barh raha (bhi/hi data par 8
+  seeds try ho chuke), ab sequence feature ya ensemble, ya board
+  demo output / asli users ke jumle.
+- 2027-01-01 12:38 PKT run: relative-adjustment hard negatives
+  (400, neighbouring compositions; exact probe phrases train nahi
+  keen) + vocab mein tez/kam/halka/barhao/ghatao/slow/volume.
+  Diagnosis: shipped model numberless "tez/kam/zyada karo" jumlon
+  ko ghalat function accept karta tha - "roshni zyada karo"
+  LIGHT_OFF 0.763 (ulta), "fan ki hawa tez karo" FAN_OFF 0.793,
+  "music ki awaaz kam karo" MUSIC_STOP 0.949, "temperature
+  barhao" GET_TEMPERATURE 0.926. Koi relative-adjustment function
+  hai hi nahi (FAN_SPEED/AC_TEMP ko number chahiye), is liye ye
+  UNKNOWN reject hone chahiye. Pehla batch seeds 163/173/179/211:
+  sab 64/64, wrong 0, unrelated 0/40, reg_pos 5/5, min_valid
+  0.804-0.862 lekin raw_ood 0.81+ sab par. Fresh seeds
+  239/241/251/257/263 list ke akhir mein jode: sab 64/64, wrong
+  0, unrelated 0/40, reg_pos 5/5, raw_ood 0.767-0.847. Chosen
+  seed 251, threshold 0.70, score 64.11, min_valid 0.802,
+  gap 0.802, max_ood 0.000, raw_ood 0.767. Saare 22 relative
+  probes ab UNKNOWN reject, bhi/hi probes 0.983-0.988 accept
+  barqarar, regression 19/19 pass. Purane best se min_valid
+  0.826 -> 0.802 aur raw OOD 0.230 -> 0.767 (bill wala jumla,
+  object guard hamesha rokta hai) ki kami ke badle ghalat-
+  function accepts khatam - asal safety behtari mani aur ship
+  kiya. Firmware compile, merged bin (0x0) aur bundle zip goal
+  files mein refresh. GitHub snapshot push 2 dafa try kiya lekin
+  service restart ki wajah se land nahi hua (remote head abhi
+  bhi de805a66 hai, sync record advance nahi kiya); agla run
+  push dobara try kare. Sahi ko behtari ka message bheja
+  (numbers ke saath). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai, final test asli users ke naye jumlon
+  par hoga. Agla idea: quantity-question hard negatives
+  round 2 (bill/paise type neighbouring, OOD objects train kiye
+  baghair) taake raw OOD wapas kam ho; ya "phir/wapas" repeat
+  particle augmentation ("fan phir se chalao", "gaana phir lagao"
+  abhi UNKNOWN reject hote hain); ya board demo output / asli
+  users ke jumle.
+- 2027-01-01 14:14 PKT run: quantity-question hard negatives
+  round 2 (money/cost: kiraya/tankhwah/fees/kharcha/daam/qeemat/
+  udhaar/qarz/samaan, 400, vocab mein 11 money words; OOD objects
+  bill/bijli/paise train nahi kiye). Diagnosis: shipped seed 251
+  par raw OOD driver utility-amount sawaal tha (raw 0.767, sirf
+  guards rok rahe thay), "fees kitni hai" probe GET_TEMPERATURE
+  0.825 tha. Subset seeds 239/241/251/257/263: sab calib 64/64,
+  wrong 0, unrelated 0/40, lekin 241/251/257/263 reg_pos 4/5 aur
+  raw_ood 0.748-0.781; chosen seed 239 threshold 0.58, score
+  61.81, min_valid 0.770, raw_ood 0.705 - purane best (seed 251,
+  th 0.70, score 64.11, min_valid 0.802, raw_ood 0.767) se bura,
+  raw OOD ki halki kami ke badle threshold/margin gir gaya.
+  Change WAPAS liya: train.py, common.py, model.h, metrics.json,
+  vocabulary.json, intent_int8.bin, test_inputs.json purane best
+  par restore (md5 pehle wala hi: model.h 94821f30..., metrics
+  5825c1a6...), regression dobara 19/19 pass verify kiya.
+  Firmware/bin/zip refresh nahi kiya kyun ke shipped model wahi
+  purana best hai (seed 251, th 0.70, calib 64/64, gap 0.802).
+  GitHub push pichle run (12:38) ka abhi bhi pending hai (remote
+  head de805a66); is run mein koi naya shipped change nahi, push
+  agle behtar run ke saath ho ga. Sahi ko message nahi bheja
+  (koi asal behtari nahi, koi rukawat nahi). Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai, final test
+  asli users ke naye jumlon par hoga. Agla idea: money negatives
+  is tareeqe se kaam nahi kar rahe; "phir/wapas" repeat particle
+  augmentation ("fan phir se chalao", "gaana phir lagao" abhi
+  UNKNOWN reject hote hain), ya sequence feature / ensemble, ya
+  board demo output / asli users ke jumle.
+- 2027-01-01 15:14 PKT run: repeat-particle augmentation
+  (phir/phir se/wapas, vocab mein phir/wapas/se, leading object
+  ke baad 12% rate - phir 5%, phir se 4%, wapas 3%; calib/OOD
+  exact matches skip). Diagnosis: shipped seed 251 par repeat
+  jumle UNKNOWN reject thay - "fan phir se chalao" UNKNOWN
+  0.588, "gaana phir lagao" 0.895, "gaana wapas lagao" 0.963,
+  "darwaza phir band karo" 0.968; sirf "ac phir chalao" accept
+  tha. Pehla batch seeds 239/241/251/257/263: sab 64/64, wrong
+  0, unrelated 0/40, reg_pos 5/5, scores 63.39/61.41/62.05/
+  62.46/63.88. Fresh seeds 271/277/281/283 list ke akhir mein
+  jode: scores 61.57/61.81/59.17 (reg_pos 4/5)/62.25 - behtar
+  koi nahi. Seed 263 dobara train kar ke exact replicate export
+  kiya (ek koshish service restart se ruki, phir mukammal):
+  threshold 0.69, score 63.88, min_valid 0.794, gap 0.413,
+  max_ood 0.381, raw_ood 0.888. Repeat probes 10 mein se 8 ab
+  sahi accept (0.897-0.997; "darwaza phir band karo" aur "music
+  phir bajao" 0.670 abhi reject), relative-adjustment probes
+  UNKNOWN reject barqarar, bhi/hi probes accept barqarar,
+  regression 19/19 pass. Purane best se min_valid/threshold/
+  raw OOD ki halki kami ke badle repeat robustness - asal
+  behtari mani aur ship kiya. Firmware compile OK: flash
+  374,441 B, static RAM 19,832 B. Merged bin (0x0) aur bundle
+  zip goal files mein refresh hue. GitHub snapshot push is run
+  mein try kiya; natija sync record se confirm hoga (12:38 run
+  ka push bhi pending tha, remote head de805a66). Sahi ko
+  behtari ka message bheja (numbers ke saath). Calibration
+  final pass nahi hai; 85 wali shart waisi ki waisi hai, final
+  test asli users ke naye jumlon par hoga. Agla idea: board
+  demo output (inference_us/free heap) ya asli users ke jumle;
+  model side par sequence feature / ensemble, ya guard-
+  dependence (raw OOD 0.888) kam karne ka naya tareeqa -
+  money negatives round 2 kaam nahi kiya tha.

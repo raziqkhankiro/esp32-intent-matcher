@@ -234,7 +234,17 @@ def build_vocab():
                 if bg not in seen_b:
                     seen_b.add(bg); bigrams.append(bg)
     extra_words = ["please", "zara", "bhai", "yar", "ok", "abhi", "jaldi",
-                   "bhi", "hi"]  # emphatic particles (2027-01-01 09:14 run)
+                   "bhi", "hi",  # emphatic particles (2027-01-01 09:14 run)
+                   # relative-adjustment words (2027-01-01 12:38 run):
+                   # "tez/kam/zyada karo" has no number and no matching
+                   # function, so it must reject, not guess ON/OFF
+                   "tez", "kam", "halka", "barhao", "ghatao", "slow",
+                   "volume",
+                   # repeat particles (2027-01-01 15:14 run):
+                   # "fan phir se chalao" / "gaana wapas lagao" were
+                   # UNKNOWN on the shipped model - repeat requests
+                   # are ordinary commands, same intent
+                   "phir", "wapas", "se"]
     for clause in CONTEXT_CLAUSES:
         extra_words += words_of(clause)
     extra_words += ROOM_WORDS + UNKNOWN_TOPICS + ["device", "song", "dhun", "raftaar", "hot", "room", "drawing", "yahan", "dein", "dena", "ghanti", "sawere", "wala", "wali", "purana", "geet", "surat", "mojooda", "shuru", "ghuma", "check", "sab", "theek", "awaaz", "mehfil", "sofe", "baitha", "upar", "saare", "har", "kuch", "waqt"]
