@@ -363,15 +363,28 @@ def make_dataset(per_intent=1200):
                   "music", "dhun", "song", "darwaza", "door", "gate",
                   "temperature", "temp", "garmi", "status", "report",
                   "halat"}
+    # Extended 2027-01-01 09:14 run: "to" now scores ~0.99 on probes,
+    # but the other common emphatic particles "bhi"/"hi" were not in
+    # vocab or training at all - "alarm bhi lagao" 0.555 rejected,
+    # "fan bhi band karo" UNKNOWN, "ac hi on karo" UNKNOWN on the
+    # shipped model. Same mechanism: insert to/bhi/hi after a leading
+    # object (bhi/hi added to vocab in common.py), calib/OOD exact
+    # matches skipped. Total rate 40% (to 20%, bhi 10%, hi 10%) was
+    # tried first (09:14 + 10:14 runs, 9 seeds): every seed either
+    # broke a regression positive at th 0.70 ("light on karo na"
+    # fell to 0.578) or needed th 0.57-0.61 - unshippable. Rate
+    # lowered to the old to-only total: 25% (to 15%, bhi 5%, hi 5%).
     for i, (text, ci) in enumerate(data):
         if INTENT_NAMES[ci] == "UNKNOWN":
             continue
         ws = text.split()
-        if len(ws) >= 2 and ws[0] in to_objects and ws[1] != "to" \
-                and r5.random() < 0.25:
-            cand = " ".join([ws[0], "to"] + ws[1:])
-            if cand not in calib_set:
-                data[i] = (cand, ci)
+        if len(ws) >= 2 and ws[0] in to_objects and ws[1] not in ("to", "bhi", "hi"):
+            draw = r5.random()
+            if draw < 0.25:
+                particle = "to" if draw < 0.15 else ("bhi" if draw < 0.20 else "hi")
+                cand = " ".join([ws[0], particle] + ws[1:])
+                if cand not in calib_set:
+                    data[i] = (cand, ci)
     rng.shuffle(data)
     return data
 
@@ -680,12 +693,16 @@ def main():
     # batch under raw-OOD-penalised selection, hunting a wider
     # balanced margin / lower raw OOD than seed 163
     # (min_valid 0.872, raw_ood 0.226, score 64.33). Use SEED_SUBSET.
+    # Fresh seeds appended 2027-01-01 09:14 run: bhi/hi particle
+    # change, first batch all needed th<0.70 or reg_pos 4/5
+    # ("light on karo na" weak); try fresh inits, same data.
     for seed in (3, 17, 29, 43, 5, 11, 23, 37, 53, 71,
                  2, 13, 19, 31, 47, 61,
                  83, 97, 101, 113,
                  127, 131, 139, 149,
                  151, 157, 163, 167,
-                 173, 179, 181, 191):
+                 173, 179, 181, 191,
+                 193, 197, 199, 211):
         if subset is not None and seed not in subset:
             for _ in range(STUDENT_EPOCHS):
                 rng.permutation(len(y))

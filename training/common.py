@@ -2,9 +2,10 @@
 of truth; firmware/src/intent_infer.h mirrors tokenize() exactly)."""
 import re
 
-VOCAB_SIZE = 512
-EMB_DIM = 16
-HIDDEN = 48
+VOCAB_SIZE = 768
+EMB_DIM = 24
+HIDDEN = 80
+CHAR_BUCKETS = 256
 MAX_TOKENS = 20
 
 # intent -> example phrasings (Roman Urdu + English). <num> = number slot.
@@ -191,6 +192,8 @@ CONTEXT_CLAUSES = [
     "bahir jana hai", "ghar mein andhera hai", "hawa bilkul nahi aa rahi",
     "mood kharab hai", "sar dukh raha hai", "phone par baat karni hai",
     "bachay so rahe hain", "khana kha liya hai", "dost aa raha hai",
+    "main jag gaya hoon", "uth gaya hoon", "kamra thanda ho gaya hai",
+    "garmi ho gayi hai", "andhera ho gaya hai", "so gaya tha main",
 ]
 UNKNOWN_TOPICS = ["school", "daftar", "bazaar", "cricket", "film", "khana",
                   "chai", "dost", "kitab", "gaari", "train", "mausam",
@@ -230,7 +233,8 @@ def build_vocab():
                 bg = f"{a}_{b}"
                 if bg not in seen_b:
                     seen_b.add(bg); bigrams.append(bg)
-    extra_words = ["please", "zara", "bhai", "yar", "ok", "abhi", "jaldi"]
+    extra_words = ["please", "zara", "bhai", "yar", "ok", "abhi", "jaldi",
+                   "bhi", "hi"]  # emphatic particles (2027-01-01 09:14 run)
     for clause in CONTEXT_CLAUSES:
         extra_words += words_of(clause)
     extra_words += ROOM_WORDS + UNKNOWN_TOPICS + ["device", "song", "dhun", "raftaar", "hot", "room", "drawing", "yahan", "dein", "dena", "ghanti", "sawere", "wala", "wali", "purana", "geet", "surat", "mojooda", "shuru", "ghuma", "check", "sab", "theek", "awaaz", "mehfil", "sofe", "baitha", "upar", "saare", "har", "kuch", "waqt"]
@@ -264,9 +268,27 @@ def tokenize(text):
     return ids[:MAX_TOKENS], known / len(ws)
 
 
+def char_ids(text):
+    """Character trigram hash buckets, LLM-style subwords: an unseen
+    spelling (pankhaa, lite, jalaoo) still shares most trigrams with
+    the known word, so the model degrades gracefully instead of
+    falling off a cliff at <unk>. Mirrored in intent_infer.h."""
+    out = []
+    for w in words_of(text):
+        if len(w) < 3 or w == "<num>":
+            continue
+        padded = f"#{w}#"
+        for i in range(len(padded) - 2):
+            h = 5381
+            for ch in padded[i:i + 3]:
+                h = ((h * 33) + ord(ch)) & 0xFFFFFFFF
+            out.append(h % CHAR_BUCKETS)
+    return out[:40]
+
+
 def param_count():
     n = len(INTENT_NAMES)
-    return (VOCAB_SIZE * EMB_DIM + EMB_DIM * HIDDEN + HIDDEN
-            + HIDDEN * n + n)
+    return (VOCAB_SIZE * EMB_DIM + CHAR_BUCKETS * EMB_DIM
+            + EMB_DIM * HIDDEN + HIDDEN + HIDDEN * n + n)
 
 

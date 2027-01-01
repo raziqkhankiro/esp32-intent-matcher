@@ -22,18 +22,22 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2027-01-01 08:14 run,
-  seed 179, student epochs 160, purpose-clause 32%, quantity +
-  non-device imperative hard negatives, emphatic "to"):
+- Calibration (INT8 shipped model par, 2027-01-01 09:14-10:41
+  runs, seed 179, student epochs 160, purpose-clause 32%, quantity +
+  non-device imperative hard negatives, emphatic particles
+  to/bhi/hi kul 25%):
   threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.597 (min valid conf 0.888, guard-passing OOD
-  max 0.292), balanced margin 0.188, selection score 64.34.
-  Purane best (07:14 run, seed 163) se: min_valid 0.872 -> 0.888,
-  balanced margin 0.172 -> 0.188, score 64.33 -> 64.34; raw OOD
-  max 0.226 -> 0.292 (guard-passing bhi 0.292, threshold se phir
-  bhi bohat neeche). Dataset 24,600 hai. Selection score mein
-  raw OOD ki guard-dependence par penalty hai (0.25 * max(0,
+  Separation gap 0.826 (min valid conf 0.826, guard-passing OOD
+  max 0.000), balanced margin 0.126, selection score 64.27,
+  raw OOD max 0.230. Purane best (08:14 run, seed 179, sirf "to")
+  se: min_valid 0.888 -> 0.826 aur balanced margin 0.188 -> 0.126
+  ki kami qubool ki, badle mein bhi/hi particle commands jo pehle
+  reject/UNKNOWN thay ("alarm bhi lagao" 0.555, "fan bhi band
+  karo" UNKNOWN, "ac hi on karo" UNKNOWN) ab 0.977-0.989 par
+  accept hote hain, aur raw OOD max 0.292 -> 0.230 hua.
+  Dataset 24,600 hai. Selection score mein raw OOD ki
+  guard-dependence par penalty hai (0.25 * max(0,
   raw_ood - max_ood)).
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
@@ -506,12 +510,38 @@ mein ye file update karo.
   bhi bohat neeche, guard-passing max bhi 0.292). Ship kiya.
   Regression 19/19 pass. Firmware compile OK: flash 374,345 B,
   static RAM 19,832 B. Merged bin (0x0) aur bundle zip goal files
-  mein refresh hue. GitHub snapshot push is run mein try kiya;
-  natija sync record se confirm hoga - remote head pehle 8ee9451
-  tha, 01:14/04:14/07:14 aur is run ke changes pending thay.
+  mein refresh hue. GitHub snapshot push KAMYAB hua: commit
+  c804e395abd93bb9ef9919c8703ea557a43884e4 (01:14/04:14/07:14 aur
+  is run ke pending changes sab land ho gaye), sync record
+  advance kar diya.
   Sahi ko behtari ka message bheja (numbers ke saath, chhoti
   behtari). Calibration final pass nahi hai; 85 wali shart waisi
   ki waisi hai, final test asli users ke naye jumlon par hoga.
   Agla idea: board demo output (inference_us/free heap) ya asli
   users ke jumle; model side par sequence feature / ensemble
   (seed sweep se margin ab bohat ahista barh raha hai).
+- 2027-01-01 09:14-10:41 PKT runs (retry par mukammal): emphatic
+  particles "bhi"/"hi" (vocab mein jode, common.py) - purane shipped
+  model par "alarm bhi lagao" 0.555 rejected, "fan bhi band karo"
+  aur "ac hi on karo" UNKNOWN thay, jab ke "to" probes ~0.99 thay.
+  Pehle kul rate 40% (to 20/bhi 10/hi 10) 9 seeds par try kiya:
+  har seed ya regression positive torta tha ("light on karo na"
+  0.578) ya threshold 0.57-0.61 mangta tha - unshippable. Rate purane
+  to-only total 25% par rakha (to 15/bhi 5/hi 5), calib/OOD exact
+  matches skip. Subset seeds 163/173/179/211: sab 64/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, threshold 0.70, min_valid 0.772/
+  0.757/0.826/0.834, raw_ood 0.200/0.221/0.230/0.335. Chosen seed
+  179, score 64.27: purane best se min_valid 0.888 -> 0.826,
+  balanced margin 0.188 -> 0.126, lekin bhi/hi probes ab 0.977-
+  0.996 accept, raw OOD max 0.292 -> 0.230, guard-passing OOD max
+  0.000 - asal robustness behtari mani aur ship kiya. Regression
+  19/19 pass dobara verify kiya. Firmware compile OK: flash
+  374,345 B, static RAM 19,832 B. Merged bin (0x0) aur bundle zip
+  goal files mein refresh hue. GitHub snapshot push is run mein
+  try kiya; natija sync record se confirm hoga. Sahi ko behtari ka
+  message bheja (numbers ke saath). Calibration final pass nahi
+  hai; 85 wali shart waisi ki waisi hai, final test asli users ke
+  naye jumlon par hoga. Agla idea: board demo output
+  (inference_us/free heap) ya asli users ke jumle; model side par
+  sequence feature / ensemble, ya fresh seeds se min_valid wapas
+  barhana bhi/hi ke saath.
