@@ -357,6 +357,68 @@ def make_dataset(per_intent=1200):
             pat = rel_forms[r7.integers(0, len(rel_forms))]
             text = pat.format(o=o, a=a)
         data.append((text, unk))
+    # State-statement hard negatives (2027-01-01 17:14 run):
+    # diagnosis of the shipped model (seed 263) shows describing a
+    # device state runs the matching function - "light band hai"
+    # LIGHT_OFF 1.000, "fan band hai" FAN_OFF 1.000, "alarm band
+    # hai" ALARM_OFF 1.000, "darwaza khula hai" DOOR_UNLOCK 0.916,
+    # "light on hai kya" LIGHT_ON 0.731, "gaana baj raha hai"
+    # MUSIC_STOP 0.868, all ACCEPTED. A statement or state question
+    # is not a command (explicit status/report/sab phrasings stay
+    # GET_STATUS); these must reject as UNKNOWN, never run a guessed
+    # function. Neighbouring object/state compositions only; the
+    # exact probe phrases above are NOT trained on. Separate RNG so
+    # the main dataset/teacher sequence is undisturbed.
+    r8 = np.random.default_rng(777)
+    state_pairs = [
+        ("batti", "band"), ("batti", "on"), ("batti", "jal rahi"),
+        ("bulb", "band"), ("bulb", "on"), ("lamp", "band"),
+        ("lamp", "on"), ("roshni", "hai"), ("pankha", "band"),
+        ("pankha", "on"), ("fan", "on"), ("pankha", "ghum raha"),
+        ("fan", "ghum raha"), ("ac", "band"), ("ac", "on"),
+        ("ac", "chal raha"), ("alarm", "on"), ("alarm", "laga hua"),
+        ("alarm", "baj raha"), ("ghanti", "baj rahi"),
+        ("gaana", "band"), ("gana", "chal raha"), ("geet", "baj raha"),
+        ("dhun", "baj rahi"), ("music", "band"), ("music", "on"),
+        ("darwaza", "band"), ("darwaza", "lock"), ("gate", "khula"),
+        ("gate", "lock"), ("door", "lock"), ("door", "khula"),
+        ("tala", "laga hua"), ("darwaza", "khuli"),
+    ]
+    # NOTE: no leading-"kya" form - first batch (400, with it) killed
+    # GET_STATUS calib "kya on hai kya off hai" (UNKNOWN 0.882) and
+    # calib fell to 62-63/64 on every seed. Trailing "hai kya" kept
+    # at first, but 2027-01-01 18:14 run: 7 seeds (239/241/257/263/
+    # 271/277/281) all calib 63/64 with that same GET_STATUS phrase
+    # the sole failure (UNKNOWN 0.882 on seed 239) - "{o} on hai kya"
+    # negatives teach "on hai kya" = UNKNOWN. Trailing form dropped
+    # too; plain statements stay.
+    state_forms = ["{o} {s} hai",
+                   "{o} abhi {s} hai", "{o} {s} hai abhi",
+                   "lagta hai {o} {s} hai", "{o} to {s} hai"]
+    state_probes = {
+        "light band hai", "light band hai kya", "fan band hai",
+        "ac band hai kya", "alarm band hai", "music band hai",
+        "darwaza lock hai kya", "darwaza khula hai", "light on hai",
+        "fan on hai kya", "ac on hai", "alarm laga hua hai",
+        "gaana baj raha hai", "music chal raha hai",
+        "pankha chal raha hai", "light jal rahi hai kya",
+        "light on hai kya", "ac chal raha hai", "light jal rahi hai",
+        "fan chal raha hai kya",
+    }
+    added = 0
+    while added < 300:
+        o, s = state_pairs[r8.integers(0, len(state_pairs))]
+        if s == "hai":
+            text = f"{o} hai"
+        elif r8.random() < 0.15:
+            text = f"{o} {s} tha" if not s.endswith("rahi") else f"{o} {s} thi"
+        else:
+            pat = state_forms[r8.integers(0, len(state_forms))]
+            text = pat.format(o=o, s=s)
+        if text in state_probes:
+            continue
+        data.append((text, unk))
+        added += 1
     # Purpose-clause augmentation, retry (2026-12-31 18:14 run):
     # diagnosis of the shipped model shows only ONE guard-passing OOD
     # phrase (0.398) and the gap is set by the weakest calib command,
@@ -777,7 +839,8 @@ def main():
                  193, 197, 199, 211,
                  223, 227, 229, 233,
                  239, 241, 251, 257, 263,
-                 271, 277, 281, 283):
+                 271, 277, 281, 283,
+                 293, 307, 311, 313):
         if subset is not None and seed not in subset:
             for _ in range(STUDENT_EPOCHS):
                 rng.permutation(len(y))

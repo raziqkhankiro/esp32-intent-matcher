@@ -244,7 +244,13 @@ def build_vocab():
                    # "fan phir se chalao" / "gaana wapas lagao" were
                    # UNKNOWN on the shipped model - repeat requests
                    # are ordinary commands, same intent
-                   "phir", "wapas", "se"]
+                   "phir", "wapas", "se",
+                   # state-statement words (2027-01-01 17:14 run):
+                   # describing a device state ("light band hai",
+                   # "darwaza khula hai") was accepted as the OFF/
+                   # UNLOCK command at ~1.0 confidence - statements
+                   # and state questions must reject, not run
+                   "khula", "khuli", "hua", "hui", "jal", "baj", "thi"]
     for clause in CONTEXT_CLAUSES:
         extra_words += words_of(clause)
     extra_words += ROOM_WORDS + UNKNOWN_TOPICS + ["device", "song", "dhun", "raftaar", "hot", "room", "drawing", "yahan", "dein", "dena", "ghanti", "sawere", "wala", "wali", "purana", "geet", "surat", "mojooda", "shuru", "ghuma", "check", "sab", "theek", "awaaz", "mehfil", "sofe", "baitha", "upar", "saare", "har", "kuch", "waqt"]

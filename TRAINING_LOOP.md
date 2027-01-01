@@ -22,23 +22,22 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2027-01-01 15:14 run,
-  seed 263, student epochs 160, purpose-clause 32%, quantity +
+- Calibration (INT8 shipped model par, 2027-01-01 17:14-19:24 runs,
+  seed 277, student epochs 160, purpose-clause 32%, quantity +
   non-device imperative + relative-adjustment hard negatives,
   emphatic particles to/bhi/hi kul 25%, repeat particles
-  phir/phir se/wapas 12%):
-  threshold 0.69, 64/64 correct accepted, 0 wrong, 0/40 unrelated
+  phir/phir se/wapas 12%, state-statement hard negatives 300):
+  threshold 0.68, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.413 (min valid conf 0.794, guard-passing OOD
-  max 0.381), balanced margin 0.104, selection score 63.88,
-  raw OOD max 0.888. Purane best (seed 251) se: min_valid
-  0.802 -> 0.794, threshold 0.70 -> 0.69 aur raw OOD max
-  0.767 -> 0.888 ki kami qubool ki, badle mein repeat-particle
-  jumle jo pehle UNKNOWN reject hote thay ("fan phir se chalao",
-  "gaana phir lagao", "gaana wapas lagao" waghera 10 mein se 8)
-  ab sahi function accept hote hain (0.897-0.997). Raw OOD
-  driver bill wala jumla hai, object guard use hamesha rokta hai,
-  lekin guard-dependence aur barhi hai. Dataset 25,000 hai.
+  Separation gap 0.309 (min valid conf 0.693, guard-passing OOD
+  max 0.384), selection score 63.60, raw OOD max 0.757. Purane
+  best (seed 263) se min_valid 0.794 -> 0.693 aur gap 0.413 ->
+  0.309 ki kami qubool ki, badle mein state statements jo pehle
+  ghalat function accept hote thay ("light band hai" LIGHT_OFF
+  1.000, "fan band hai" 1.000, "darwaza khula hai" DOOR_UNLOCK
+  0.916, "gaana baj raha hai" MUSIC_STOP 0.868) ab sab UNKNOWN
+  reject hote hain, aur raw OOD max 0.888 -> 0.757 kam hua.
+  Dataset 25,300 hai.
   Selection score mein raw OOD ki guard-dependence par penalty
   hai (0.25 * max(0, raw_ood - max_ood)).
 - Note: pehle calibration float model par hoti thi, is liye report
@@ -663,3 +662,34 @@ mein ye file update karo.
   model side par sequence feature / ensemble, ya guard-
   dependence (raw OOD 0.888) kam karne ka naya tareeqa -
   money negatives round 2 kaam nahi kiya tha.
+- 2027-01-01 17:14/18:14/19:24 PKT runs: state-statement hard
+  negatives (300, neighbouring object/state compositions; exact
+  probe phrases train nahi keen, vocab mein khula/khuli/hua/hui/
+  jal/baj/thi). Diagnosis: shipped seed 263 device ki haalat
+  batane wale jumle command samajh kar accept karta tha -
+  "light band hai" LIGHT_OFF 1.000, "fan band hai" 1.000,
+  "alarm band hai" 1.000, "darwaza khula hai" DOOR_UNLOCK 0.916,
+  "gaana baj raha hai" MUSIC_STOP 0.868. Pehle leading-"kya" aur
+  phir trailing "hai kya" forms GET_STATUS calib phrase
+  "kya on hai kya off hai" ko UNKNOWN bana rahe thay (calib
+  62-63/64 har seed par), dono forms hataye, sirf plain
+  statements rakhe. Final batch seeds 239/271/277: 63/63/64,
+  chosen seed 277, threshold 0.68, score 63.60, min_valid 0.693,
+  gap 0.309, max_ood 0.384, raw_ood 0.757, wrong 0, unrelated
+  0/40, reg_pos 5/5. State probes sab reject, repeat/bhi/hi
+  probes accept barqarar, relative-adjustment probes UNKNOWN
+  barqarar, regression 19/19 pass. Purane best se margin ki kami
+  ke badle ghalat-function accepts khatam - asal safety behtari
+  mani aur ship kiya. Is run mein fresh seeds 281/283/293/307
+  try kiye lekin training SIGTERM/timeout se mukammal nahi hua,
+  exported seed 277 hi ship hua. Firmware compile OK: flash
+  374,489 B, static RAM 19,832 B. Merged bin (0x0) aur bundle
+  zip goal files mein refresh hue. GitHub snapshot push is run
+  mein try kiya; natija sync record se confirm hoga. Sahi ko
+  behtari ka message bheja (numbers ke saath). Calibration final
+  pass nahi hai; 85 wali shart waisi ki waisi hai, final test
+  asli users ke naye jumlon par hoga. Agla idea: board demo
+  output (inference_us/free heap) ya asli users ke jumle; model
+  side par fresh seeds 281/283/293/307/311/313 se min_valid
+  wapas barhana state negatives ke saath, ya sequence feature /
+  ensemble.
