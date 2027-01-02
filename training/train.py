@@ -759,6 +759,33 @@ def is_wish_hypothetical(name, text):
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
 
+
+# Ability-statement guard mirror (2027-01-02 run, firmware
+# intent_is_ability_statement): "main light on kar sakta hoon"
+# (0.969), "main music band kar sakta hoon" (0.989) and "she can stop
+# the music" (0.802) were accepted - saying one CAN do something is
+# not a command. Marker sakta/sakti + hoon/hun/hai/hain, or sakte +
+# hain without aap/tum, or English subject (i/we/he/she/they) +
+# can/could. Second-person forms stay requests ("tum fan band kar
+# sakte ho", "aap light on kar sakte hain"), same as "will you ..."
+# and "karoge". GET_TEMPERATURE/GET_STATUS exempt.
+def is_ability_statement(name, text):
+    if name in ("GET_TEMPERATURE", "GET_STATUS"):
+        return False
+    from common import words_of
+    ws = words_of(text)
+    second_person = any(w in ("aap", "tum") for w in ws)
+    marker = False
+    for i in range(len(ws) - 1):
+        w, n = ws[i], ws[i + 1]
+        if w in ("sakta", "sakti") and n in ("hoon", "hun", "hai", "hain"):
+            marker = True
+        if w == "sakte" and n == "hain" and not second_person:
+            marker = True
+        if w in ("i", "we", "he", "she", "they") and n in ("can", "could"):
+            marker = True
+    return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
+
 # No obligation/"chahiye" guard mirror: Sahi decided 2027-01-02
 # that "light on karni chahiye" is a COMMAND and must be
 # accepted. (Guard added by the 12:14 run was reverted.)
@@ -773,6 +800,7 @@ def accepted(p_row, known_ratio, threshold, text=""):
             and not is_completed_report(name, text)
             and not is_future_report(name, text)
             and not is_wish_hypothetical(name, text)
+            and not is_ability_statement(name, text)
             and s[0] >= threshold and known_ratio >= KNOWN_MIN
             and (s[0] - s[1]) >= MARGIN_MIN)
 
@@ -868,6 +896,9 @@ def main():
         "kaash light on hoti", "kaash fan band hota",
         "agar fan band hota to neend aa jati",
         "light sham ko on hoti hai",
+        "main light on kar sakta hoon",
+        "main fan band kar sakti hun",
+        "alarm laga sakta hoon", "she can stop the music",
     ]
     known_safety = [tokenize(t)[1] for t in safety_probes]
 

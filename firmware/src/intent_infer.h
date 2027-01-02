@@ -10,6 +10,7 @@
 //   completed report ("... kar diya/chuka hoon")  -> reject
 //   future/intention report ("main ... karunga")  -> reject
 //   wish / hypothetical ("kaash light on hoti")   -> reject
+//   ability statement ("main ... kar sakta hoon") -> reject
 //   NOTE: "chahiye" sentences ("light on karni chahiye") are
 //   COMMANDS per Sahi's 2027-01-02 decision - no guard for them.
 //   minus / decimal / overlong numbers            -> reject
@@ -37,6 +38,7 @@ enum IntentReason {
   REASON_COMPLETED_REPORT,
   REASON_FUTURE_REPORT,
   REASON_WISH_HYPOTHETICAL,
+  REASON_ABILITY_STATEMENT,
 };
 
 static inline const char* intent_reason_name(int r) {
@@ -46,7 +48,7 @@ static inline const char* intent_reason_name(int r) {
                                 "multi_command", "question_past",
                                 "invalid_number", "progressive_report",
                                 "completed_report", "future_report",
-                                "wish_hypothetical"};
+                                "wish_hypothetical", "ability_statement"};
   return names[r];
 }
 
@@ -454,6 +456,48 @@ static inline bool intent_is_wish_hypothetical(
   return marker && !imperative;
 }
 
+// Ability statements must not run actions (2027-01-02 run): "main
+// light on kar sakta hoon" (LIGHT_ON 0.969), "main music band kar sakta
+// hoon" (0.989), "alarm laga sakta hoon" (0.802), "fan speed 3 kar
+// sakta hoon" (0.782) and English "she can stop the music" (0.802)
+// were ACCEPTED - saying one CAN do something is not commanding the
+// board. Marker is sakta/sakti + hoon/hun/hai/hain, or sakte + hain
+// without aap/tum, or English subject (i/we/he/she/they) + can/could.
+// Second-person forms stay requests, like "will you ..." and
+// "karoge": "tum fan band kar sakte ho" (0.846) and "aap light on
+// kar sakte hain" (0.852) still run. A real imperative elsewhere
+// still runs ("main kar sakta hoon, light on karo"). Information
+// intents are exempt, same as the other report guards.
+static inline bool intent_is_ability_statement(
+    const char* name, const std::vector<std::string>& words) {
+  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
+    return false;
+  static const char* imperatives[] = {"karo", "dein", "do", "jalao",
+                                      "bujhao", "chalao", "roko", "rok",
+                                      "kholo", "lagao", "sunao", "batao",
+                                      "rakho", "please"};
+  bool marker = false, imperative = false, second_person = false;
+  for (auto& w : words) {
+    if (in_list(w, imperatives,
+                sizeof(imperatives) / sizeof(imperatives[0])))
+      imperative = true;
+    if (w == "aap" || w == "tum") second_person = true;
+  }
+  for (size_t i = 0; i + 1 < words.size(); i++) {
+    const std::string& w = words[i];
+    const std::string& n = words[i + 1];
+    if ((w == "sakta" || w == "sakti") &&
+        (n == "hoon" || n == "hun" || n == "hai" || n == "hain"))
+      marker = true;
+    if (w == "sakte" && n == "hain" && !second_person) marker = true;
+    if ((w == "i" || w == "we" || w == "he" || w == "she" ||
+         w == "they") &&
+        (n == "can" || n == "could"))
+      marker = true;
+  }
+  return marker && !imperative;
+}
+
 // No obligation/"chahiye" guard: Sahi decided 2027-01-02 that
 // "light on karni chahiye" is a COMMAND and must be accepted.
 // (A guard added by the 12:14 run the same day was reverted.)
@@ -566,6 +610,8 @@ static inline IntentResult intent_match(const std::string& text,
     r.reason = REASON_FUTURE_REPORT;
   } else if (intent_is_wish_hypothetical(name, words)) {
     r.reason = REASON_WISH_HYPOTHETICAL;
+  } else if (intent_is_ability_statement(name, words)) {
+    r.reason = REASON_ABILITY_STATEMENT;
   } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {

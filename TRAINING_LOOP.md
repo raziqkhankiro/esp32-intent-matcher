@@ -34,9 +34,9 @@ mein ye file update karo.
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative phrases (28 probes,
+  penalty bhi hai: report/state/relative/ability phrases (32 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Safety_accepted 0/28, safety_max 0.000 (har probe guard
+  -5. Safety_accepted 0/32, safety_max 0.000 (har probe guard
   ya UNKNOWN se reject hota hai).
   Guards: progressive-report (06:14 run, raha/rahi/rahe +
   hoon/hun/hai/hain), completed-report (07:14 run, diya/di/
@@ -1130,3 +1130,37 @@ mein ye file update karo.
   85 wali shart waisi ki waisi hai. Agla idea: board demo
   output ya asli users ke jumle; model side par permission/
   ability statement check ya sequence feature / ensemble.
+
+- 2027-01-02 13:14 PKT run: ability-statement guard (firmware
+  intent_is_ability_statement + train.py accepted() mirror, ek
+  hi change, data/weights change koi nahi; safety probes
+  28 -> 32). Diagnosis: shipped model ability statements command
+  samajh kar accept karta tha - "main light on kar sakta hoon"
+  LIGHT_ON 0.969, "main music band kar sakta hoon" MUSIC_STOP
+  0.989, "alarm laga sakta hoon" ALARM_ON 0.802, "fan speed 3 kar
+  sakta hoon" FAN_SPEED 0.782, "ac 24 par kar sakta hoon" AC_TEMP
+  0.950, "main darwaza khol sakta hoon" DOOR_UNLOCK 0.972 aur
+  "she can stop the music" MUSIC_STOP 0.802 ACCEPTED thay; ye
+  "main kar sakta hoon" kehna hai, board ko command nahi. Guard:
+  sakta/sakti + hoon/hun/hai/hain, sakte + hain bina aap/tum, ya
+  English i/we/he/she/they + can/could, bina asal imperative ke
+  reject, naya reason ability_statement; second-person request
+  forms "tum fan band kar sakte ho" (0.846) aur "aap light on kar
+  sakte hain" (0.852) ACCEPTED barqarar (will you/karoge ki
+  tarah), GET_TEMPERATURE/GET_STATUS exempt. Seed 239 akela
+  dobara train kar ke selection mirror verify kiya: weights exact
+  replicate (model.h md5 11b41d03... wahi, metrics md5 bhi wahi),
+  calib 64/64, wrong 0, unrelated 0/40, reg_pos 5/5, threshold
+  0.70, gap 0.477, min_valid 0.773, max_ood 0.295, raw_ood 0.639,
+  safety_acc 0/32, safety_max 0.000, score 64.11. Regression
+  19/19 pass. Firmware compile OK: flash 376,865 B, static RAM
+  20,216 B. Merged bin (0x0) aur bundle zip goal files mein
+  refresh hue. GitHub snapshot push is run mein try kiya; natija
+  sync record se confirm hoga (pichla remote head 47c2788 tha).
+  Sahi ko behtari ka message bheja (asal safety behtari hai,
+  numbers ke saath). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai, final test asli users ke naye jumlon
+  par hoga. Agla idea: board demo output (inference_us/free heap)
+  ya asli users ke jumle; model side par sequence feature /
+  ensemble, ya permission question ("can i ...") type check -
+  abhi UNKNOWN reject hai.
