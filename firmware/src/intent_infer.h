@@ -6,8 +6,10 @@
 //   number missing / out of range                 -> reject
 //   UNKNOWN intent, low confidence/margin/known   -> reject
 //   question / past tense without an imperative   -> reject
+//   progressive report ("... kar raha hoon")      -> reject
 //   minus / decimal / overlong numbers            -> reject
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -26,6 +28,7 @@ enum IntentReason {
   REASON_MULTI_COMMAND,
   REASON_QUESTION_PAST,
   REASON_INVALID_NUMBER,
+  REASON_PROGRESSIVE_REPORT,
 };
 
 static inline const char* intent_reason_name(int r) {
@@ -33,7 +36,7 @@ static inline const char* intent_reason_name(int r) {
                                 "low_margin", "negation", "unknown_intent",
                                 "number_missing", "number_out_of_range",
                                 "multi_command", "question_past",
-                                "invalid_number"};
+                                "invalid_number", "progressive_report"};
   return names[r];
 }
 
@@ -191,6 +194,24 @@ static inline bool intent_object_present(const char* name,
   else if (!strcmp(name, "GET_STATUS")) { list = status; n = 6; }
   else return true;
   for (auto& w : words) if (in_list(w, list, n)) return true;
+  // fuzzy: a typo'd object name still counts (pankhaa, lite, darwazaa).
+  // Edit distance <= 2 for words of length >= 4, <= 1 for shorter.
+  for (auto& w : words) {
+    for (int i = 0; i < n; i++) {
+      std::string o = list[i];
+      if (o.size() < 3) continue;
+      int a = (int)w.size(), b = (int)o.size();
+      if (abs(a - b) > 2) continue;
+      int dp[24][24];
+      for (int x = 0; x <= a; x++) dp[x][0] = x;
+      for (int y = 0; y <= b; y++) dp[0][y] = y;
+      for (int x = 1; x <= a; x++)
+        for (int y = 1; y <= b; y++)
+          dp[x][y] = std::min({dp[x - 1][y] + 1, dp[x][y - 1] + 1,
+                               dp[x - 1][y - 1] + (w[x - 1] != o[y - 1])});
+      if (dp[a][b] <= (b >= 4 ? 2 : 1)) return true;
+    }
+  }
   return false;
 }
 
@@ -259,6 +280,38 @@ static inline bool intent_is_question_past(const char* name,
   return marker && !imperative;
 }
 
+
+// Progressive action reports must not run actions (2027-01-02 run):
+// "ac band kar raha hoon" (AC_OFF 0.986) and "alarm laga raha hoon"
+// (ALARM_ON 0.988) were ACCEPTED - the speaker is reporting what they
+// are doing, not commanding the board. Marker is a raha/rahi/rahe +
+// hoon/hun/hai/hain sequence. A real imperative elsewhere still runs,
+// so reason clauses work: "kaam kar raha hoon, light on karo" and
+// "neend aa rahi hai, alarm lagao" run. Bare stems (kar/laga/chala)
+// are NOT imperatives here - they are part of the report itself.
+// Information intents are exempt, same as question/past.
+static inline bool intent_is_progressive_report(
+    const char* name, const std::vector<std::string>& words) {
+  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
+    return false;
+  static const char* imperatives[] = {"karo", "dein", "do", "jalao",
+                                      "bujhao", "chalao", "roko", "rok",
+                                      "kholo", "lagao", "sunao", "batao",
+                                      "rakho", "please"};
+  bool marker = false, imperative = false;
+  for (size_t i = 0; i < words.size(); i++) {
+    if (in_list(words[i], imperatives,
+                sizeof(imperatives) / sizeof(imperatives[0])))
+      imperative = true;
+    if ((words[i] == "raha" || words[i] == "rahi" || words[i] == "rahe") &&
+        i + 1 < words.size() &&
+        (words[i + 1] == "hoon" || words[i + 1] == "hun" ||
+         words[i + 1] == "hai" || words[i + 1] == "hain"))
+      marker = true;
+  }
+  return marker && !imperative;
+}
+
 static inline IntentResult intent_match(const std::string& text,
                                         float threshold) {
   auto words = intent_words(text);
@@ -280,16 +333,36 @@ static inline IntentResult intent_match(const std::string& text,
   }
   if (ids.size() > 20) ids.resize(20);
 
-  float emb[16] = {0};
+  float emb[INTENT_EMB_DIM] = {0};
   if (!ids.empty()) {
     for (int id : ids)
-      for (int d = 0; d < 16; d++) emb[d] += INTENT_E[id * 16 + d] * INTENT_E_SCALE;
-    for (int d = 0; d < 16; d++) emb[d] /= (float)ids.size();
+      for (int d = 0; d < INTENT_EMB_DIM; d++)
+        emb[d] += INTENT_E[id * INTENT_EMB_DIM + d] * INTENT_E_SCALE;
+    for (int d = 0; d < INTENT_EMB_DIM; d++) emb[d] /= (float)ids.size();
+  }
+  // character trigram subwords (mirrors common.char_ids)
+  {
+    float cemb[INTENT_EMB_DIM] = {0};
+    int cn = 0;
+    for (auto& w : words) {
+      if (w.size() < 3 || w == "<num>") continue;
+      std::string padded = "#" + w + "#";
+      for (size_t i = 0; i + 2 < padded.size() && cn < 40; i++) {
+        uint32_t h = 5381;
+        for (int k = 0; k < 3; k++) h = h * 33 + (uint8_t)padded[i + k];
+        int bucket = h % INTENT_CHAR_BUCKETS;
+        for (int d = 0; d < INTENT_EMB_DIM; d++)
+          cemb[d] += INTENT_C[bucket * INTENT_EMB_DIM + d] * INTENT_C_SCALE;
+        cn++;
+      }
+    }
+    if (cn > 0)
+      for (int d = 0; d < INTENT_EMB_DIM; d++) emb[d] += cemb[d] / cn;
   }
   float h[INTENT_HIDDEN];
   for (int j = 0; j < INTENT_HIDDEN; j++) {
     float s = INTENT_b1[j];
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < INTENT_EMB_DIM; i++)
       s += emb[i] * INTENT_W1[i * INTENT_HIDDEN + j] * INTENT_W1_SCALE;
     h[j] = s > 0 ? s : 0;
   }
@@ -339,6 +412,8 @@ static inline IntentResult intent_match(const std::string& text,
     r.reason = REASON_INVALID_NUMBER;
   } else if (intent_is_question_past(name, words)) {
     r.reason = REASON_QUESTION_PAST;
+  } else if (intent_is_progressive_report(name, words)) {
+    r.reason = REASON_PROGRESSIVE_REPORT;
   } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {

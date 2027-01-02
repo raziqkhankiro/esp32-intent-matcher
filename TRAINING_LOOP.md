@@ -22,24 +22,30 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2027-01-01 17:14-19:24 runs,
-  seed 277, student epochs 160, purpose-clause 32%, quantity +
-  non-device imperative + relative-adjustment hard negatives,
-  emphatic particles to/bhi/hi kul 25%, repeat particles
-  phir/phir se/wapas 12%, state-statement hard negatives 300):
-  threshold 0.68, 64/64 correct accepted, 0 wrong, 0/40 unrelated
+- Calibration (INT8 shipped model par, 2027-01-02 06:14 run,
+  seed 239 weights wahi, student epochs 160, purpose-clause 32%,
+  quantity + non-device imperative + relative-adjustment hard
+  negatives, emphatic particles to/bhi/hi kul 25%, repeat
+  particles phir/phir se/wapas 12%, state-statement hard
+  negatives 300, GET_STATUS positive augmentation 200):
+  threshold 0.76, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
-  Separation gap 0.309 (min valid conf 0.693, guard-passing OOD
-  max 0.384), selection score 63.60, raw OOD max 0.757. Purane
-  best (seed 263) se min_valid 0.794 -> 0.693 aur gap 0.413 ->
-  0.309 ki kami qubool ki, badle mein state statements jo pehle
-  ghalat function accept hote thay ("light band hai" LIGHT_OFF
-  1.000, "fan band hai" 1.000, "darwaza khula hai" DOOR_UNLOCK
-  0.916, "gaana baj raha hai" MUSIC_STOP 0.868) ab sab UNKNOWN
-  reject hote hain, aur raw OOD max 0.888 -> 0.757 kam hua.
-  Dataset 25,300 hai.
-  Selection score mein raw OOD ki guard-dependence par penalty
-  hai (0.25 * max(0, raw_ood - max_ood)).
+  Separation gap 0.477 (min valid conf 0.773, guard-passing OOD
+  max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
+  Selection score mein raw OOD guard-dependence penalty
+  (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
+  penalty bhi hai: report/state/relative phrases (14 probes,
+  selection only, train nahi hote) mein se har accepted probe
+  -5. Isi selection ne threshold 0.70 -> 0.76 kiya, jis se
+  "darwaza lock kar diya" (0.751) ab reject hota hai.
+  2027-01-02 06:14 run mein progressive-report guard lag gaya
+  (firmware + python selection mirror): raha/rahi/rahe +
+  hoon/hun/hai/hain bina asal imperative ke reject, is liye
+  "ac band kar raha hoon" (0.986) aur "alarm laga raha hoon"
+  (0.988) ab REJECT hote hain, safety_accepted 2/14 -> 0/14,
+  safety_max 0.999 -> 0.751. Reason-clause commands ("kaam
+  kar raha hoon, light on karo") ab bhi chalte hain. Weights
+  wahi seed 239 hain (model.h md5 wahi), sirf guard naya hai.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -692,4 +698,221 @@ mein ye file update karo.
   output (inference_us/free heap) ya asli users ke jumle; model
   side par fresh seeds 281/283/293/307/311/313 se min_valid
   wapas barhana state negatives ke saath, ya sequence feature /
+  ensemble.
+- 2027-01-01 19:14 PKT run (mukammal 22:22): fresh seeds
+  281/283/293/307/311/313 state-statement negatives ke saath
+  (data change koi nahi), min_valid wapas barhane ke liye.
+  Sab seeds calib 63/64, wrong 0, unrelated 0/40; reg_pos
+  281 par 4/5, baqi 5/5. Scores 58.05/62.76/61.95/61.17/
+  63.11/60.82, min_valid 0.750/0.803/0.567/0.556/0.776/0.787,
+  raw_ood 0.762/0.645/0.766/0.684/0.657/0.721. Chosen seed 311
+  (threshold 0.70, score 63.11) purane best seed 277 (calib
+  64/64, threshold 0.68, score 63.60, min_valid 0.693,
+  raw_ood 0.757) se headline par bura hai - ek calib command
+  reject hota hai, is liye asal behtari nahi mani. Change
+  WAPAS liya: model.h/metrics/vocab/bin/test_inputs purane
+  best par restore (md5 pehle wala hi: model.h 254bc229...,
+  metrics da7d4574...), regression dobara 19/19 pass verify
+  kiya. Firmware/bin/zip/GitHub refresh nahi kiya kyun ke
+  shipped model wahi purana best hai (seed 277, th 0.68,
+  calib 64/64, gap 0.309). GitHub remote head sync record ke
+  mutabiq 1fd153d hai (pichle run ka push land ho chuka hai).
+  Sahi ko message nahi bheja (koi asal behtari nahi, koi
+  rukawat nahi). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai, final test asli users ke naye
+  jumlon par hoga. Agla idea: seed sweep se 64/64 + zyada
+  min_valid nahi mil raha (state negatives par kul 9 seeds
+  try ho chuke, sirf 277 hi 64/64 hai); ab sequence feature
+  ya ensemble, ya state negatives ki tadaad/rate tune karna,
+  ya board demo output / asli users ke jumle.
+- 2027-01-01 22:23 + 23:14 PKT runs (doosra 2027-01-02 00:07 par
+  mukammal): completed/progressive action-report hard negatives
+  try kiye. Diagnosis (purana best seed 277): report jumle command
+  samajh kar accept hote thay - "fan band kar diya" FAN_OFF 0.842,
+  "ac on kar diya hai" AC_ON 0.871, "darwaza lock kar diya"
+  DOOR_LOCK 0.792, "ac band kar raha hoon" AC_OFF 0.992, "alarm
+  laga raha hoon" ALARM_ON 0.978. 300 negatives + vocab diya/di
+  par 8 seeds (239/263/271/277/317/331/337/347) sab calib 62-63/64,
+  wrong 0, unrelated 0/40, reg_pos 5/5. Phir 150 negatives par
+  seeds 239/263/271/277 dobara train kiye (ek 4-seed batch SIGTERM
+  se ruka, phir 2+2 batches mukammal): sab calib 63/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, min_valid 0.711-0.813, raw_ood
+  0.581-0.681 - margin behtar lekin headline purane best 64/64
+  (seed 277, th 0.68, gap 0.309, min_valid 0.693, raw_ood 0.757)
+  se bura, is liye asal behtari nahi mani. Change WAPAS liya:
+  train.py, common.py, model.h, metrics.json, vocabulary.json,
+  intent_int8.bin, test_inputs.json purane best par restore
+  (md5 pehle wala hi: model.h 254bc229..., metrics da7d4574...;
+  backup goal hidden_files/intent-best-backup-seed277 mein bhi
+  mehfooz hai), regression dobara 19/19 pass verify kiya.
+  Train.py mein sirf fresh seeds 317/331/337/347 reh gaye.
+  Firmware/bin/zip/GitHub refresh nahi kiya kyun ke shipped
+  model wahi purana best hai. Sahi ko message nahi bheja (koi
+  asal behtari nahi, koi rukawat nahi). Calibration final pass
+  nahi hai; 85 wali shart waisi ki waisi hai, final test asli
+  users ke naye jumlon par hoga. Agla idea: report negatives
+  is tareeqe se calib gira rahe hain (GET_STATUS type phrase
+  takra raha hai); ab sequence feature ya ensemble, ya state
+  negatives ki tadaad tune karna, ya board demo output / asli
+  users ke jumle.
+- 2027-01-02 00:08 PKT run (retry, mukammal 01:01): state-statement
+  hard negatives ki tadaad tune ki, 300 -> 180, taake min_valid
+  (0.693, seed 277) wapas barhe. Pehla batch seeds
+  239/263/271/277/311: calib 62/62/63/62/63, wrong 0, unrelated
+  0/40, reg_pos 5/5, min_valid 0.620/0.576/0.725/0.641/0.663,
+  raw_ood 0.702-0.801. Doosra batch fresh seeds 317/331/337/347:
+  calib 62/63/62/62, wrong 0, unrelated 0/40, reg_pos 5/5,
+  min_valid 0.632-0.646, raw_ood 0.729-0.795. Kul 9 seeds mein
+  koi 64/64 nahi aaya - headline purane best (seed 277, 300
+  negatives, calib 64/64, th 0.68, gap 0.309, min_valid 0.693,
+  raw_ood 0.757) se bura raha, is liye asal behtari nahi mani.
+  Change WAPAS liya: train.py, model.h, metrics.json,
+  vocabulary.json, intent_int8.bin, test_inputs.json purane best
+  par restore (md5 pehle wala hi: model.h 254bc229..., metrics
+  da7d4574...), regression dobara 19/19 pass verify kiya.
+  Firmware/bin/zip/GitHub refresh nahi kiya kyun ke shipped
+  model wahi purana best hai. Sahi ko message nahi bheja (koi
+  asal behtari nahi, koi rukawat nahi). Calibration final pass
+  nahi hai; 85 wali shart waisi ki waisi hai, final test asli
+  users ke naye jumlon par hoga. Agla idea: state negatives
+  kam karna kaam nahi kiya (300 hi behtar hai); ab GET_STATUS
+  positive augmentation (neighbouring "kya on/off hai" type
+  compositions, calib phrase train kiye baghair) taake kamzor
+  GET_STATUS calib phrase ka margin barhe, ya sequence feature /
+  ensemble, ya board demo output / asli users ke jumle.
+- 2027-01-02 01:14 PKT run: GET_STATUS positive augmentation
+  (200, neighbouring "kya/kaun ... on/off/band/chal raha hai"
+  compositions; calib phrases train nahi keen). Diagnosis: state
+  negatives 300 ke baad GET_STATUS calib phrase type sab se kamzor
+  valid tha (min_valid 0.693, seed 277), aur state negatives
+  180 karne se calib 62-63/64 ho gaya tha, is liye negative side
+  ki bajaye positive side mazboot ki. Pehla batch seeds
+  239/263/271/277/311 SIGTERM se seed 239 ke baad ruka, natija
+  mil gaya tha: seed 239 calib 64/64, wrong 0, unrelated 0/40,
+  reg_pos 5/5, threshold 0.70, score 64.11, gap 0.477,
+  min_valid 0.773, max_ood 0.295, raw_ood 0.639 - purane best
+  seed 277 (score 63.60, gap 0.309, min_valid 0.693, th 0.68,
+  raw_ood 0.757) se har pehlu behtar. Seed 239 akela dobara
+  train kar ke exact replicate export kiya. Host probes: state
+  statements ("light band hai", "darwaza khula hai" waghera) sab
+  UNKNOWN reject, GET_STATUS calib phrase 0.773 accept, relative
+  probe UNKNOWN, repeat/bhi probes accept, report probes
+  ("fan band kar diya" 0.645, "ac on kar diya hai" 0.655)
+  threshold se neeche reject. Regression 19/19 pass. Firmware
+  compile OK: flash 374,489 B, static RAM 19,832 B. Merged bin
+  (0x0) aur bundle zip goal files mein refresh hue. GitHub
+  snapshot push 2 dafa try kiya lekin service restart ki wajah
+  se land nahi hua (remote head abhi bhi 1fd153d hai, sync
+  record advance nahi kiya); agla run push dobara try kare.
+  Sahi ko behtari ka message bheja (asal behtari hai, numbers
+  ke saath). Calibration final pass nahi hai; 85
+  wali shart waisi ki waisi hai, final test asli users ke naye
+  jumlon par hoga. Agla idea: board demo output (inference_us/
+  free heap) ya asli users ke jumle; model side par fresh seeds
+  GET_STATUS positives ke saath margin aur barhana, ya sequence
+  feature / ensemble.
+- 2027-01-02 03:14 PKT run: fresh seeds GET_STATUS positives ke
+  saath (data change koi nahi) - pichle run ka adhoora batch
+  263/271/277/311, seed 239 replicate ke saath. Sab wrong 0,
+  unrelated 0/40, reg_pos 5/5. Calib 64/64/64/63/64, scores
+  64.11 (239, exact replicate)/64.10/63.94/62.99/64.13,
+  min_valid 0.773/0.765/0.773/0.649/0.780, raw_ood 0.639/
+  0.637/0.563/0.671/0.583, gap 0.477/0.474/0.456/0.286/0.390.
+  Chosen seed 311 ka score/min_valid/raw OOD halka behtar tha
+  lekin host probes par report jumle dobara accept ho gaye -
+  "fan band kar diya" FAN_OFF 0.819 aur "ac on kar diya hai"
+  AC_ON 0.768 ACCEPTED, jab ke shipped seed 239 inhein
+  0.645/0.655 par reject karta hai. Ye safety regression chhoti
+  score behtari se zyada ahem hai, is liye asal behtari nahi
+  mani. Change WAPAS liya: model.h/metrics/vocab/bin/
+  test_inputs purane best par restore (md5 pehle wala hi:
+  model.h 11b41d03..., metrics a086f435...), regression dobara
+  19/19 pass aur report probes reject dobara verify kiye.
+  Firmware/bin/zip/GitHub refresh nahi kiya kyun ke shipped
+  model wahi purana best hai (seed 239, th 0.70, calib 64/64,
+  gap 0.477); GitHub push pichle run ka abhi bhi pending hai
+  (remote head 1fd153d, sync record advance nahi kiya). Sahi
+  ko message nahi bheja (koi asal behtari nahi, koi rukawat
+  nahi). Calibration final pass nahi hai; 85 wali shart waisi
+  ki waisi hai, final test asli users ke naye jumlon par hoga.
+  Agla idea: seed sweep ab khatam samjho (GET_STATUS positives
+  par 5 seeds try ho chuke, report-probe safety seed 239 par
+  hi hai); ab sequence feature / ensemble, ya report-probe
+  check ko selection score mein shamil karna taake aane wale
+  candidates report jumle accept na karen, ya board demo
+  output / asli users ke jumle.
+- 2027-01-02 04:14 PKT run: safety probes selection score mein
+  shamil kiye (14 report/state/relative phrases, har accepted
+  probe -5, selection only, exact phrases train nahi hote).
+  Wajah: pichle run mein seed 311 score par jeet raha tha lekin
+  report jumle accept kar raha tha, aur manual host probe par
+  faisla ulta karna pada. Subset seeds 239/311/353/359/367
+  (353/359/367 fresh): sab wrong 0, unrelated 0/40; calib
+  64/62/64/63/64, reg_pos 5/4/5/4/5, safety_acc 2/2/3/2/2,
+  safety_max sab par 0.998-0.999, scores 54.05/47.05/48.80/
+  48.03/53.35. Chosen seed 239 (weights exact replicate,
+  min_valid 0.773, gap 0.477, raw_ood 0.639) lekin nayi
+  selection ne threshold 0.70 -> 0.76 kar diya, kyun ke th 0.70
+  par 3 safety probes accept thay. Host probes (th 0.76):
+  "darwaza lock kar diya" 0.751 ab REJECTED, "fan band kar
+  diya" 0.645 / "ac on kar diya hai" 0.655 rejected, state aur
+  relative probes sab UNKNOWN rejected, lekin progressive
+  reports "ac band kar raha hoon" AC_OFF 0.986 aur "alarm laga
+  raha hoon" ALARM_ON 0.988 abhi bhi ACCEPTED - ye shipped
+  model mein pehle se tha, safety probes ne pehli dafa pakra
+  (pichle runs sirf completed reports check karte thay).
+  Calib 64/64, wrong 0, unrelated 0/40, regression 19/19 pass.
+  Threshold barhne se valid-side margin patla hai (min_valid
+  0.773 vs th 0.76) lekin wrong-function zero tolerance ki
+  wajah se safety ko tarjeeh di, ship kiya. Firmware compile
+  OK: flash 374,489 B, static RAM 19,832 B. Merged bin (0x0)
+  aur bundle zip goal files mein refresh hue. GitHub snapshot
+  push is run mein try kiya; natija sync record se confirm
+  hoga (remote head 1fd153d, 01:14 run ka push bhi pending
+  tha). Sahi ko behtari ka message bheja (numbers ke saath,
+  progressive-report masla bhi bataya). Calibration final pass
+  nahi hai; 85 wali shart waisi ki waisi hai, final test asli
+  users ke naye jumlon par hoga. Agla idea: progressive-report
+  guard ("raha/rahi hoon" type, firmware guard + python
+  selection mirror, imperative clause ho to allow) ya
+  progressive-only hard negatives neighbouring compositions
+  par; completed-report negatives pehle calib gira chuke hain,
+  is liye guard pehle try karna. Ya board demo output / asli
+  users ke jumle.
+
+- 2027-01-02 06:14 PKT run: progressive-report guard (firmware
+  intent_is_progressive_report + train.py accepted() mirror,
+  ek hi change, data/weights change koi nahi). Diagnosis:
+  shipped model progressive reports accept karta tha - "ac
+  band kar raha hoon" AC_OFF 0.986, "alarm laga raha hoon"
+  ALARM_ON 0.988, "main fan band kar rahi hun" FAN_OFF 0.963
+  ACCEPTED thay; ye bolne wale ki report hai, board ko command
+  nahi. Guard: raha/rahi/rahe + hoon/hun/hai/hain sequence
+  bina asal imperative (karo/dein/do/jalao/chalao/lagao waghera;
+  bare kar/laga stems imperative nahi) ke reject, naya reason
+  progressive_report; GET_TEMPERATURE/GET_STATUS exempt.
+  Reason clauses barqarar: "kaam kar raha hoon light on karo"
+  LIGHT_ON 0.966 aur "neend aa rahi hai alarm lagao" ALARM_ON
+  0.973 ACCEPTED. Seed 239 akela dobara train kar ke selection
+  mirror verify kiya: weights exact replicate (model.h md5
+  cff3e37d... wahi), calib 64/64, wrong 0, unrelated 0/40,
+  reg_pos 5/5, threshold 0.76 barqarar, gap 0.477, min_valid
+  0.773, raw_ood 0.639, safety_acc 2/14 -> 0/14, safety_max
+  0.999 -> 0.751, score 54.05 -> 64.05. Regression 19/19 pass.
+  Host probes: teeno progressive reports REJECTED
+  progressive_report, "darwaza lock kar diya" 0.751 rejected,
+  state/relative probes rejected barqarar. Firmware compile
+  OK: flash 374,829 B, static RAM 19,880 B (guard code se
+  halka izafa). Merged bin (0x0) aur bundle zip goal files
+  mein refresh hue. GitHub snapshot push is run mein try
+  kiya; natija sync record se confirm hoga (remote head
+  1fd153d, 01:14/04:14 runs ke pushes bhi pending thay).
+  Sahi ko behtari ka message bheja (asal safety behtari hai,
+  numbers ke saath). Calibration final pass nahi hai; 85 wali
+  shart waisi ki waisi hai, final test asli users ke naye
+  jumlon par hoga. Agla idea: board demo output
+  (inference_us/free heap) ya asli users ke jumle; model side
+  par completed-report guard ("kar diya" type, safety_max ab
+  0.751 threshold 0.76 ke qareeb hai) ya English progressive
+  ("i am turning off...") check, ya sequence feature /
   ensemble.

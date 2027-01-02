@@ -419,6 +419,38 @@ def make_dataset(per_intent=1200):
             continue
         data.append((text, unk))
         added += 1
+    # GET_STATUS positive augmentation (2027-01-02 run): state-statement
+    # negatives (300) fixed wrong-function accepts but left GET_STATUS
+    # calib phrase type ("kya on hai kya off hai" type) the weakest
+    # valid command (min_valid 0.693, seed 277, th 0.68); cutting state
+    # negatives to 180 made every seed calib 62-63/64 (2027-01-02 00:08
+    # run). Instead strengthen the positive side: neighbouring
+    # "kya/kaun ... on/off/band/chal raha hai" compositions labelled
+    # GET_STATUS. The exact calib phrases are NOT trained on, so
+    # calibration stays an unseen check. Separate RNG so the main
+    # dataset/teacher sequence is undisturbed.
+    r9 = np.random.default_rng(31337)
+    gs_idx = INTENT_NAMES.index("GET_STATUS")
+    gs_subjects = ["kya kya", "kaun kaun", "sab kuch", "kaun si cheez",
+                   "sab", "devices mein kya", "ghar mein kya kya",
+                   "kaun si cheezein"]
+    gs_states = ["on hai", "off hai", "band hai", "chal raha hai",
+                 "chal rahi hai", "on hai ya off", "band hai ya on",
+                 "chal raha hai ya band", "on hain", "band hain"]
+    gs_forms = ["{s} {t}", "{s} {t} batao", "batao {s} {t}",
+                "{s} {t} abhi", "zara batao {s} {t}"]
+    gs_skip = {"devices ka status batao", "kya on hai kya off hai",
+               "poori report do", "halat batao sab ki"}
+    added = 0
+    while added < 200:
+        subj = gs_subjects[r9.integers(0, len(gs_subjects))]
+        st = gs_states[r9.integers(0, len(gs_states))]
+        pat = gs_forms[r9.integers(0, len(gs_forms))]
+        text = pat.format(s=subj, t=st)
+        if text in gs_skip:
+            continue
+        data.append((text, gs_idx))
+        added += 1
     # Purpose-clause augmentation, retry (2026-12-31 18:14 run):
     # diagnosis of the shipped model shows only ONE guard-passing OOD
     # phrase (0.398) and the gap is set by the weakest calib command,
@@ -622,10 +654,36 @@ def object_present(name, text):
     return True
 
 
+# Progressive-report guard mirror (2027-01-02 run, firmware
+# intent_is_progressive_report): "ac band kar raha hoon" /
+# "alarm laga raha hoon" were accepted at 0.986/0.988 - a report of
+# what the speaker is doing is not a command. Marker raha/rahi/rahe +
+# hoon/hun/hai/hain, unless a real imperative is also present (reason
+# clause: "kaam kar raha hoon, light on karo" still runs). Bare stems
+# kar/laga/chala are not imperatives - they are part of the report.
+# GET_TEMPERATURE/GET_STATUS exempt, same as question/past.
+PROGRESSIVE_IMPERATIVES = {"karo", "dein", "do", "jalao", "bujhao",
+                           "chalao", "roko", "rok", "kholo", "lagao",
+                           "sunao", "batao", "rakho", "please"}
+
+
+def is_progressive_report(name, text):
+    if name in ("GET_TEMPERATURE", "GET_STATUS"):
+        return False
+    from common import words_of
+    ws = words_of(text)
+    marker = any(ws[i] in ("raha", "rahi", "rahe")
+                 and ws[i + 1] in ("hoon", "hun", "hai", "hain")
+                 for i in range(len(ws) - 1))
+    return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
+
+
 def accepted(p_row, known_ratio, threshold, text=""):
     s = np.sort(p_row)[::-1]
+    name = INTENT_NAMES[p_row.argmax()]
     return (p_row.argmax() != UNKNOWN_IDX
-            and object_present(INTENT_NAMES[p_row.argmax()], text)
+            and object_present(name, text)
+            and not is_progressive_report(name, text)
             and s[0] >= threshold and known_ratio >= KNOWN_MIN
             and (s[0] - s[1]) >= MARGIN_MIN)
 
@@ -694,8 +752,29 @@ def main():
     reg_texts = [t for t, _ in reg_pos]
     reg_y = [INTENT_NAMES.index(n) for _, n in reg_pos]
     known_reg = [tokenize(t)[1] for t in reg_texts]
+    # Safety probes (2027-01-02 04:14 run): phrases that must NEVER
+    # be accepted as a command - completed/progressive action reports
+    # ("fan band kar diya"), device-state statements ("light band
+    # hai") and numberless relative adjustments ("roshni zyada
+    # karo"). Each class previously caused wrong-function accepts,
+    # and on 2027-01-02 03:14 seed 311 beat shipped seed 239 on
+    # score while re-accepting report phrases (0.819/0.768), so the
+    # check now lives in selection instead of a manual host probe
+    # after the fact. Selection constraint only, never trained on;
+    # exact phrases stay unseen (training uses neighbouring
+    # compositions and excludes these).
+    safety_probes = [
+        "fan band kar diya", "ac on kar diya hai",
+        "darwaza lock kar diya", "ac band kar raha hoon",
+        "alarm laga raha hoon",
+        "light band hai", "fan band hai", "alarm band hai",
+        "darwaza khula hai", "gaana baj raha hai",
+        "roshni zyada karo", "fan ki hawa tez karo",
+        "music ki awaaz kam karo", "temperature barhao",
+    ]
+    known_safety = [tokenize(t)[1] for t in safety_probes]
 
-    def calibrate(p_cal, p_ood_, p_reg):
+    def calibrate(p_cal, p_ood_, p_reg, p_safety):
         """Best (score, threshold, correct, wrong, rejected, false_acc)
         for one candidate's INT8 probabilities. Wrong function and
         false-accept are constrained to 0 first, never traded off."""
@@ -724,6 +803,13 @@ def main():
                        for i in range(len(OOD_PHRASES))
                        if p_ood_[i].argmax() != UNKNOWN_IDX),
                       default=0.0)
+        # Strongest guard-passing safety probe: how close a report/
+        # state/relative phrase comes to running a function.
+        safety_confs = [float(p_safety[i].max())
+                        for i in range(len(safety_probes))
+                        if accepted(p_safety[i], known_safety[i], 0.0,
+                                    safety_probes[i])]
+        safety_max = max(safety_confs) if safety_confs else 0.0
         best_ = None
         for th in np.arange(0.30, 0.99, 0.01):
             correct = wrong = rejected_good = 0
@@ -743,6 +829,10 @@ def main():
                 accepted(p_reg[i], known_reg[i], th, reg_texts[i])
                 and p_reg[i].argmax() == reg_y[i]
                 for i in range(len(reg_pos)))
+            safety_accepted = sum(
+                accepted(p_safety[i], known_safety[i], th,
+                         safety_probes[i])
+                for i in range(len(safety_probes)))
             # Safety margin: among thresholds with bad==0, prefer a
             # higher threshold unless it costs correct commands.
             # Each broken regression positive costs 5, so a seed that
@@ -761,15 +851,21 @@ def main():
             # 0.398) - the latter is safer against false accepts,
             # which matter more than a rejected command. Small gap
             # term, total bonus still capped below one correct.
+            # Each accepted safety probe costs 5, same as a broken
+            # regression positive: running a function on a report/
+            # state/relative phrase is a wrong-function failure,
+            # never traded for margin (seed 311, 2027-01-02 03:14).
             score = (correct - 2 * max(0.0, 0.70 - th) * 10
                      - 5 * (len(reg_pos) - reg_pass)
+                     - 5 * safety_accepted
                      + min(0.9, max(0.0, margin) + 0.25 * max(0.0, gap))
                      - 0.25 * max(0.0, raw_ood - max_ood)
                      if bad == 0 else -1000 - bad * 10 + correct)
             if best_ is None or score > best_[0]:
                 best_ = (score, float(th), correct, wrong,
                          rejected_good, int(false_accept), int(reg_pass),
-                         float(gap), float(min_valid), float(max_ood))
+                         float(gap), float(min_valid), float(max_ood),
+                         int(safety_accepted), float(safety_max))
         return best_
 
     def quantized_probs(m):
@@ -781,7 +877,7 @@ def main():
         qm.W2 = qs[3][0].astype(np.float32) * qs[3][1]
         qm.b1, qm.b2 = m.b1, m.b2
         return (qm.probs(calib_texts), qm.probs(OOD_PHRASES),
-                qm.probs(reg_texts))
+                qm.probs(reg_texts), qm.probs(safety_probes))
 
     # Seed sweep: same dataset, same teacher, only the student seed
     # (init + batch order) varies. Pick by INT8 calibration score,
@@ -840,7 +936,9 @@ def main():
                  223, 227, 229, 233,
                  239, 241, 251, 257, 263,
                  271, 277, 281, 283,
-                 293, 307, 311, 313):
+                 293, 307, 311, 313,
+                 317, 331, 337, 347,
+                 353, 359, 367, 373):
         if subset is not None and seed not in subset:
             for _ in range(STUDENT_EPOCHS):
                 rng.permutation(len(y))
@@ -848,8 +946,8 @@ def main():
             continue
         cand = IntentNet(seed=seed)
         run_epochs(cand, STUDENT_EPOCHS, soft_all=soft_all.astype(np.float32))
-        p_qc, p_qo, p_qr = quantized_probs(cand)
-        result = calibrate(p_qc, p_qo, p_qr)
+        p_qc, p_qo, p_qr, p_qs = quantized_probs(cand)
+        result = calibrate(p_qc, p_qo, p_qr, p_qs)
         raw_ood = float(max((p_qo[i].max() for i in range(len(OOD_PHRASES))
                              if p_qo[i].argmax() != UNKNOWN_IDX),
                             default=0.0))
@@ -862,12 +960,15 @@ def main():
                           regression_positives=result[6],
                           separation_gap=round(result[7], 3),
                           min_valid_conf=round(result[8], 3),
-                          max_ood_conf=round(result[9], 3)))
+                          max_ood_conf=round(result[9], 3),
+                          safety_accepted=result[10],
+                          safety_max_conf=round(result[11], 3)))
         print(f"  student seed={seed}: INT8 calib correct={result[2]} "
               f"wrong={result[3]} unrelated_accepted={result[5]} "
               f"reg_pos={result[6]}/5 gap={result[7]:.3f} "
               f"min_valid={result[8]:.3f} max_ood={result[9]:.3f} "
-              f"raw_ood={raw_ood:.3f} "
+              f"raw_ood={raw_ood:.3f} safety_acc={result[10]} "
+              f"safety_max={result[11]:.3f} "
               f"threshold={result[1]:.2f} score={result[0]:.2f}", flush=True)
         if best is None or (result[0], result[1]) > (best[0], best[1]):
             model, best, chosen_seed = cand, result, seed
@@ -879,10 +980,10 @@ def main():
     p_calib = model.probs(calib_texts)
     p_ood = model.probs(OOD_PHRASES)
     _, threshold, correct, wrong, rejected_good, false_accept, reg_pass, \
-        gap, min_valid, max_ood = best
+        gap, min_valid, max_ood, safety_accepted, safety_max = best
     for th in (0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
         # curve shown for the INT8 (shipped) probabilities
-        p_qc, p_qo, _p_qr = quantized_probs(model)
+        p_qc, p_qo, _p_qr, _p_qs = quantized_probs(model)
         c_ = sum(accepted(p_qc[i], known_calib[i], th, calib_texts[i]) and p_qc[i].argmax() == calib_y[i] for i in range(len(calib)))
         w_ = sum(accepted(p_qc[i], known_calib[i], th, calib_texts[i]) and p_qc[i].argmax() != calib_y[i] for i in range(len(calib)))
         f_ = sum(accepted(p_qo[i], known_ood[i], th, OOD_PHRASES[i]) for i in range(len(OOD_PHRASES)))
@@ -923,6 +1024,8 @@ def main():
                    min_valid_conf=round(min_valid, 3),
                    max_ood_conf=round(max_ood, 3),
                    raw_ood_max=round(chosen_raw_ood, 3),
+                   safety_accepted=safety_accepted,
+                   safety_max_conf=round(safety_max, 3),
                    note="calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only")
     os.makedirs(f"{ROOT}/models", exist_ok=True)
     json.dump(metrics, open(f"{ROOT}/models/metrics.json", "w"), indent=1)
