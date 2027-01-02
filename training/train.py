@@ -739,6 +739,26 @@ def is_future_report(name, text):
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
 
+# Wish/hypothetical guard mirror (2027-01-02 run, firmware
+# intent_is_wish_hypothetical): "kaash light on hoti" (0.996),
+# "kaash fan band hota" (0.827), "agar fan band hota to neend aa
+# jati" (0.964) and habitual "light sham ko on hoti hai" (0.884)
+# were accepted - wishing/imagining a state is not a command.
+# Marker kaash/kash/wish or subjunctive/habitual hota/hoti/hote,
+# karta/karti/karte, unless a real imperative is also present.
+# "agar" alone is not a marker ("agar garmi hai to ac on karo"
+# still runs). GET_TEMPERATURE/GET_STATUS exempt.
+def is_wish_hypothetical(name, text):
+    if name in ("GET_TEMPERATURE", "GET_STATUS"):
+        return False
+    from common import words_of
+    ws = words_of(text)
+    marker = any(w in ("kaash", "kash", "wish", "hota", "hoti",
+                       "hote", "karta", "karti", "karte")
+                 for w in ws)
+    return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
+
+
 def accepted(p_row, known_ratio, threshold, text=""):
     s = np.sort(p_row)[::-1]
     name = INTENT_NAMES[p_row.argmax()]
@@ -747,6 +767,7 @@ def accepted(p_row, known_ratio, threshold, text=""):
             and not is_progressive_report(name, text)
             and not is_completed_report(name, text)
             and not is_future_report(name, text)
+            and not is_wish_hypothetical(name, text)
             and s[0] >= threshold and known_ratio >= KNOWN_MIN
             and (s[0] - s[1]) >= MARGIN_MIN)
 
@@ -839,6 +860,9 @@ def main():
         "main light on karunga", "light on ho jayegi",
         "main ac on karne wala hoon", "she turned on the light",
         "i will turn on the light", "she will stop the music",
+        "kaash light on hoti", "kaash fan band hota",
+        "agar fan band hota to neend aa jati",
+        "light sham ko on hoti hai",
     ]
     known_safety = [tokenize(t)[1] for t in safety_probes]
 

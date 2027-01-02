@@ -9,6 +9,7 @@
 //   progressive report ("... kar raha hoon")      -> reject
 //   completed report ("... kar diya/chuka hoon")  -> reject
 //   future/intention report ("main ... karunga")  -> reject
+//   wish / hypothetical ("kaash light on hoti")   -> reject
 //   minus / decimal / overlong numbers            -> reject
 #pragma once
 #include <algorithm>
@@ -33,6 +34,7 @@ enum IntentReason {
   REASON_PROGRESSIVE_REPORT,
   REASON_COMPLETED_REPORT,
   REASON_FUTURE_REPORT,
+  REASON_WISH_HYPOTHETICAL,
 };
 
 static inline const char* intent_reason_name(int r) {
@@ -41,7 +43,8 @@ static inline const char* intent_reason_name(int r) {
                                 "number_missing", "number_out_of_range",
                                 "multi_command", "question_past",
                                 "invalid_number", "progressive_report",
-                                "completed_report", "future_report"};
+                                "completed_report", "future_report",
+                                "wish_hypothetical"};
   return names[r];
 }
 
@@ -413,6 +416,42 @@ static inline bool intent_is_future_report(
   return marker && !imperative;
 }
 
+// Wish / hypothetical / habitual statements must not run actions
+// (2027-01-02 run): "kaash light on hoti" (LIGHT_ON 0.996),
+// "kaash fan band hota" (FAN_OFF 0.827), "kaash music band hota"
+// (MUSIC_STOP 0.958), "agar fan band hota to neend aa jati"
+// (FAN_OFF 0.964), "light sham ko on hoti hai" (LIGHT_ON 0.884,
+// habitual) and "main light on karta to bill zyada aata"
+// (LIGHT_ON 0.964) were ACCEPTED - wishing or imagining a state
+// is not commanding the board. Marker is kaash/kash/wish, or a
+// subjunctive/habitual verb form (hota/hoti/hote, karta/karti/
+// karte). "agar" alone is NOT a marker: "agar garmi hai to ac on
+// karo" is a real conditional command and still runs, as does
+// any wish clause that also carries a real imperative. Bare stems
+// are not imperatives here, same as the other report guards.
+// Information intents are exempt, same as the other guards.
+static inline bool intent_is_wish_hypothetical(
+    const char* name, const std::vector<std::string>& words) {
+  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
+    return false;
+  static const char* markers[] = {"kaash", "kash", "wish",
+                                  "hota", "hoti", "hote",
+                                  "karta", "karti", "karte"};
+  static const char* imperatives[] = {"karo", "dein", "do", "jalao",
+                                      "bujhao", "chalao", "roko", "rok",
+                                      "kholo", "lagao", "sunao", "batao",
+                                      "rakho", "please"};
+  bool marker = false, imperative = false;
+  for (auto& w : words) {
+    if (in_list(w, markers, sizeof(markers) / sizeof(markers[0])))
+      marker = true;
+    if (in_list(w, imperatives,
+                sizeof(imperatives) / sizeof(imperatives[0])))
+      imperative = true;
+  }
+  return marker && !imperative;
+}
+
 static inline IntentResult intent_match(const std::string& text,
                                         float threshold) {
   auto words = intent_words(text);
@@ -519,6 +558,8 @@ static inline IntentResult intent_match(const std::string& text,
     r.reason = REASON_COMPLETED_REPORT;
   } else if (intent_is_future_report(name, words)) {
     r.reason = REASON_FUTURE_REPORT;
+  } else if (intent_is_wish_hypothetical(name, words)) {
+    r.reason = REASON_WISH_HYPOTHETICAL;
   } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {
