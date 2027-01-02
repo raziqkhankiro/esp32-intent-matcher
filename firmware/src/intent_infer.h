@@ -8,6 +8,7 @@
 //   question / past tense without an imperative   -> reject
 //   progressive report ("... kar raha hoon")      -> reject
 //   completed report ("... kar diya/chuka hoon")  -> reject
+//   future/intention report ("main ... karunga")  -> reject
 //   minus / decimal / overlong numbers            -> reject
 #pragma once
 #include <algorithm>
@@ -31,6 +32,7 @@ enum IntentReason {
   REASON_INVALID_NUMBER,
   REASON_PROGRESSIVE_REPORT,
   REASON_COMPLETED_REPORT,
+  REASON_FUTURE_REPORT,
 };
 
 static inline const char* intent_reason_name(int r) {
@@ -39,7 +41,7 @@ static inline const char* intent_reason_name(int r) {
                                 "number_missing", "number_out_of_range",
                                 "multi_command", "question_past",
                                 "invalid_number", "progressive_report",
-                                "completed_report"};
+                                "completed_report", "future_report"};
   return names[r];
 }
 
@@ -331,8 +333,14 @@ static inline bool intent_is_completed_report(
     const char* name, const std::vector<std::string>& words) {
   if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
     return false;
+  // English past forms included (2027-01-02 run): "she turned on
+  // the light" (0.912) and "she stopped the music" (0.913) were
+  // ACCEPTED - third-person past reports are not commands either.
   static const char* markers[] = {"diya", "di", "diye",
-                                  "chuka", "chuki", "chuke"};
+                                  "chuka", "chuki", "chuke",
+                                  "turned", "locked", "unlocked",
+                                  "switched", "started", "stopped",
+                                  "played"};
   static const char* imperatives[] = {"karo", "dein", "do", "jalao",
                                       "bujhao", "chalao", "roko", "rok",
                                       "kholo", "lagao", "sunao", "batao",
@@ -343,6 +351,47 @@ static inline bool intent_is_completed_report(
       marker = true;
     if (in_list(w, imperatives, sizeof(imperatives) / sizeof(imperatives[0])))
       imperative = true;
+  }
+  return marker && !imperative;
+}
+
+// Future/intention reports must not run actions (2027-01-02 run):
+// "main light on karunga" (0.998), "main fan band kar dunga"
+// (0.986), "light on ho jayegi" (0.998) and "main ac on karne wala
+// hoon" (0.997) were ACCEPTED - the speaker is stating what they
+// will do, not commanding the board. Marker is a Roman Urdu future
+// verb form (suffix unga/ungi/enge/ega/egi, plus hoga/hogi/honge)
+// or a wala/wali/wale + hoon/hun/hai/hain sequence. "karoge" is
+// deliberately NOT a marker: "light on karoge?" is a polite request.
+// A real imperative elsewhere still runs, so reason clauses keep
+// working. Information intents are exempt, same as the other
+// report guards.
+static inline bool intent_is_future_report(
+    const char* name, const std::vector<std::string>& words) {
+  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
+    return false;
+  static const char* imperatives[] = {"karo", "dein", "do", "jalao",
+                                      "bujhao", "chalao", "roko", "rok",
+                                      "kholo", "lagao", "sunao", "batao",
+                                      "rakho", "please"};
+  static const char* suffixes[] = {"unga", "ungi", "enge", "ega", "egi"};
+  bool marker = false, imperative = false;
+  for (size_t i = 0; i < words.size(); i++) {
+    const std::string& w = words[i];
+    if (in_list(w, imperatives,
+                sizeof(imperatives) / sizeof(imperatives[0])))
+      imperative = true;
+    if (w == "hoga" || w == "hogi" || w == "honge") marker = true;
+    for (auto* suf : suffixes) {
+      size_t n = strlen(suf);
+      if (w.size() > n && w.compare(w.size() - n, n, suf) == 0)
+        marker = true;
+    }
+    if ((w == "wala" || w == "wali" || w == "wale") &&
+        i + 1 < words.size() &&
+        (words[i + 1] == "hoon" || words[i + 1] == "hun" ||
+         words[i + 1] == "hai" || words[i + 1] == "hain"))
+      marker = true;
   }
   return marker && !imperative;
 }
@@ -451,6 +500,8 @@ static inline IntentResult intent_match(const std::string& text,
     r.reason = REASON_PROGRESSIVE_REPORT;
   } else if (intent_is_completed_report(name, words)) {
     r.reason = REASON_COMPLETED_REPORT;
+  } else if (intent_is_future_report(name, words)) {
+    r.reason = REASON_FUTURE_REPORT;
   } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {

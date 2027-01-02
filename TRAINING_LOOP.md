@@ -34,18 +34,22 @@ mein ye file update karo.
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative phrases (18 probes,
+  penalty bhi hai: report/state/relative phrases (22 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Safety_accepted 0/18, safety_max 0.000 (har probe guard
+  -5. Safety_accepted 0/22, safety_max 0.000 (har probe guard
   ya UNKNOWN se reject hota hai).
   Guards: progressive-report (06:14 run, raha/rahi/rahe +
-  hoon/hun/hai/hain bina asal imperative ke reject) aur
-  completed-report (07:14 run, diya/di/diye/chuka/chuki/chuke
-  bina asal imperative ke reject; firmware + python selection
-  mirror dono). Isi liye threshold 0.76 -> 0.70 wapas aa gaya
-  (completed reports ab guard rokta hai, threshold nahi) aur
-  valid-side margin 0.013 -> 0.073 ho gaya. Weights wahi seed
-  239 hain, model.h mein sirf threshold line badli hai.
+  hoon/hun/hai/hain), completed-report (07:14 run, diya/di/
+  diye/chuka/chuki/chuke; 08:14 run mein English past turned/
+  locked/unlocked/switched/started/stopped/played bhi) aur
+  future-report (08:14 run, future suffix unga/ungi/enge/ega/
+  egi + hoga/hogi/honge, ya wala/wali/wale + hoon/hun/hai/
+  hain; "karoge" polite request hai, marker nahi) - sab bina
+  asal imperative ke reject, firmware + python selection
+  mirror dono. Completed guard ki wajah se threshold 0.76 ->
+  0.70 wapas aa gaya tha aur valid-side margin 0.013 -> 0.073
+  ho gaya tha. Weights wahi seed 239 hain (model.h md5
+  11b41d03... barqarar).
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -955,3 +959,40 @@ mein ye file update karo.
   progressive reports ("i turned off the fan" abhi UNKNOWN
   reject hai, lekin "turn off the fan i already did" type
   check) ya sequence feature / ensemble.
+
+- 2027-01-02 08:14 PKT run: future/intention-report guard
+  (firmware intent_is_future_report + train.py accepted() mirror)
+  aur completed-report guard mein English past markers; safety
+  probes 18 -> 22. Diagnosis: shipped model future/intention
+  reports accept karta tha - "main light on karunga" LIGHT_ON
+  0.998, "main fan band kar dunga" FAN_OFF 0.986, "light on ho
+  jayegi" 0.998, "main ac on karne wala hoon" AC_ON 0.997,
+  "fan speed 3 karunga" FAN_SPEED 0.993, "ac 24 par kar dunga"
+  AC_TEMP 0.999 ACCEPTED thay; English third-person past bhi -
+  "she turned on the light" 0.912, "she stopped the music"
+  0.913, "he unlocked the door" 0.823 ACCEPTED thay. Guard:
+  future verb suffix unga/ungi/enge/ega/egi + hoga/hogi/honge,
+  ya wala/wali/wale + hoon/hun/hai/hain sequence, bina asal
+  imperative ke reject, naya reason future_report; "karoge"
+  jaan boojh kar marker nahi (polite request hai). English past
+  turned/locked/unlocked/switched/started/stopped/played
+  completed-report markers mein jode. GET_TEMPERATURE/GET_STATUS
+  exempt barqarar. Host probes: saare future/past reports
+  REJECTED, asal commands ("upar wala pankha chalao", "light on
+  karo na", "please turn on the light") ACCEPTED barqarar.
+  Seed 239 akela dobara train kar ke selection mirror verify
+  kiya: weights exact replicate (model.h md5 11b41d03... wahi),
+  calib 64/64, wrong 0, unrelated 0/40, reg_pos 5/5, threshold
+  0.70, gap 0.477, min_valid 0.773, max_ood 0.295, raw_ood
+  0.639, safety_acc 0/22, safety_max 0.000, score 64.11.
+  Regression 19/19 pass. Firmware compile OK: flash 375,737 B,
+  static RAM 20,072 B. Merged bin (0x0) aur bundle zip goal
+  files mein refresh hue. GitHub snapshot push is run mein try
+  kiya; natija sync record se confirm hoga. Sahi ko behtari ka
+  message bheja (asal safety behtari hai, numbers ke saath).
+  Calibration final pass nahi hai; 85 wali shart waisi ki waisi
+  hai, final test asli users ke naye jumlon par hoga. Agla
+  idea: board demo output (inference_us/free heap) ya asli
+  users ke jumle; model side par conditional/hypothetical
+  ("agar ... to" abhi command chalta hai, ye theek bhi ho sakta
+  hai) ya sequence feature / ensemble.

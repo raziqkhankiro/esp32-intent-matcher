@@ -692,8 +692,37 @@ def is_completed_report(name, text):
         return False
     from common import words_of
     ws = words_of(text)
-    marker = any(w in ("diya", "di", "diye", "chuka", "chuki", "chuke")
+    # English past forms included (2027-01-02 run): "she turned on
+    # the light" (0.912) / "she stopped the music" (0.913) accepted.
+    marker = any(w in ("diya", "di", "diye", "chuka", "chuki", "chuke",
+                       "turned", "locked", "unlocked", "switched",
+                       "started", "stopped", "played")
                  for w in ws)
+    return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
+
+
+# Future/intention-report guard mirror (2027-01-02 run, firmware
+# intent_is_future_report): "main light on karunga" (0.998),
+# "light on ho jayegi" (0.998) and "main ac on karne wala hoon"
+# (0.997) were accepted - stating what the speaker will do is not
+# a command. Marker is a future verb suffix (unga/ungi/enge/ega/
+# egi, plus hoga/hogi/honge) or wala/wali/wale + hoon/hun/hai/
+# hain. "karoge" is deliberately not a marker (polite request).
+# GET_TEMPERATURE/GET_STATUS exempt, same as the other guards.
+def is_future_report(name, text):
+    if name in ("GET_TEMPERATURE", "GET_STATUS"):
+        return False
+    from common import words_of
+    ws = words_of(text)
+    suffixes = ("unga", "ungi", "enge", "ega", "egi")
+    marker = any(
+        w in ("hoga", "hogi", "honge")
+        or any(len(w) > len(s) and w.endswith(s) for s in suffixes)
+        for w in ws)
+    marker = marker or any(
+        ws[i] in ("wala", "wali", "wale")
+        and ws[i + 1] in ("hoon", "hun", "hai", "hain")
+        for i in range(len(ws) - 1))
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
 
@@ -704,6 +733,7 @@ def accepted(p_row, known_ratio, threshold, text=""):
             and object_present(name, text)
             and not is_progressive_report(name, text)
             and not is_completed_report(name, text)
+            and not is_future_report(name, text)
             and s[0] >= threshold and known_ratio >= KNOWN_MIN
             and (s[0] - s[1]) >= MARGIN_MIN)
 
@@ -793,6 +823,8 @@ def main():
         "darwaza khula hai", "gaana baj raha hai",
         "roshni zyada karo", "fan ki hawa tez karo",
         "music ki awaaz kam karo", "temperature barhao",
+        "main light on karunga", "light on ho jayegi",
+        "main ac on karne wala hoon", "she turned on the light",
     ]
     known_safety = [tokenize(t)[1] for t in safety_probes]
 
