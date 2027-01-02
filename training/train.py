@@ -678,12 +678,32 @@ def is_progressive_report(name, text):
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
 
+# Completed-report guard mirror (2027-01-02 run, firmware
+# intent_is_completed_report): "maine light on kar di" (0.919),
+# "darwaza khol diya" (DOOR_UNLOCK 0.890), "music band kar diya"
+# (0.902) and "fan band kar chuka hoon" (0.838) were accepted - a
+# report of a finished action is not a command. Marker
+# diya/di/diye/chuka/chuki/chuke, unless a real imperative is also
+# present ("diya jalao" still runs). Bare stems kar/laga/chala are
+# not imperatives - they are part of the report. GET_TEMPERATURE/
+# GET_STATUS exempt, same as question/past.
+def is_completed_report(name, text):
+    if name in ("GET_TEMPERATURE", "GET_STATUS"):
+        return False
+    from common import words_of
+    ws = words_of(text)
+    marker = any(w in ("diya", "di", "diye", "chuka", "chuki", "chuke")
+                 for w in ws)
+    return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
+
+
 def accepted(p_row, known_ratio, threshold, text=""):
     s = np.sort(p_row)[::-1]
     name = INTENT_NAMES[p_row.argmax()]
     return (p_row.argmax() != UNKNOWN_IDX
             and object_present(name, text)
             and not is_progressive_report(name, text)
+            and not is_completed_report(name, text)
             and s[0] >= threshold and known_ratio >= KNOWN_MIN
             and (s[0] - s[1]) >= MARGIN_MIN)
 
@@ -765,7 +785,9 @@ def main():
     # compositions and excludes these).
     safety_probes = [
         "fan band kar diya", "ac on kar diya hai",
-        "darwaza lock kar diya", "ac band kar raha hoon",
+        "darwaza lock kar diya", "maine light on kar di",
+        "darwaza khol diya", "music band kar diya",
+        "fan band kar chuka hoon", "ac band kar raha hoon",
         "alarm laga raha hoon",
         "light band hai", "fan band hai", "alarm band hai",
         "darwaza khula hai", "gaana baj raha hai",

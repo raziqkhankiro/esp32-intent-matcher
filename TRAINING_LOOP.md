@@ -22,30 +22,30 @@ mein ye file update karo.
   number+chalao grammar variants FAN_SPEED/AC_TEMP ke liye aur
   dekh/check grammar variants GET_TEMPERATURE/GET_STATUS ke liye
   (2026-12-31, calib phrases train nahi keen).
-- Calibration (INT8 shipped model par, 2027-01-02 06:14 run,
+- Calibration (INT8 shipped model par, 2027-01-02 07:14 run,
   seed 239 weights wahi, student epochs 160, purpose-clause 32%,
   quantity + non-device imperative + relative-adjustment hard
   negatives, emphatic particles to/bhi/hi kul 25%, repeat
   particles phir/phir se/wapas 12%, state-statement hard
   negatives 300, GET_STATUS positive augmentation 200):
-  threshold 0.76, 64/64 correct accepted, 0 wrong, 0/40 unrelated
+  threshold 0.70, 64/64 correct accepted, 0 wrong, 0/40 unrelated
   accepted, INT8 argmax accuracy 100%. Regression 19/19 pass.
   Separation gap 0.477 (min valid conf 0.773, guard-passing OOD
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative phrases (14 probes,
+  penalty bhi hai: report/state/relative phrases (18 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Isi selection ne threshold 0.70 -> 0.76 kiya, jis se
-  "darwaza lock kar diya" (0.751) ab reject hota hai.
-  2027-01-02 06:14 run mein progressive-report guard lag gaya
-  (firmware + python selection mirror): raha/rahi/rahe +
-  hoon/hun/hai/hain bina asal imperative ke reject, is liye
-  "ac band kar raha hoon" (0.986) aur "alarm laga raha hoon"
-  (0.988) ab REJECT hote hain, safety_accepted 2/14 -> 0/14,
-  safety_max 0.999 -> 0.751. Reason-clause commands ("kaam
-  kar raha hoon, light on karo") ab bhi chalte hain. Weights
-  wahi seed 239 hain (model.h md5 wahi), sirf guard naya hai.
+  -5. Safety_accepted 0/18, safety_max 0.000 (har probe guard
+  ya UNKNOWN se reject hota hai).
+  Guards: progressive-report (06:14 run, raha/rahi/rahe +
+  hoon/hun/hai/hain bina asal imperative ke reject) aur
+  completed-report (07:14 run, diya/di/diye/chuka/chuki/chuke
+  bina asal imperative ke reject; firmware + python selection
+  mirror dono). Isi liye threshold 0.76 -> 0.70 wapas aa gaya
+  (completed reports ab guard rokta hai, threshold nahi) aur
+  valid-side margin 0.013 -> 0.073 ho gaya. Weights wahi seed
+  239 hain, model.h mein sirf threshold line badli hai.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -904,9 +904,10 @@ mein ye file update karo.
   state/relative probes rejected barqarar. Firmware compile
   OK: flash 374,829 B, static RAM 19,880 B (guard code se
   halka izafa). Merged bin (0x0) aur bundle zip goal files
-  mein refresh hue. GitHub snapshot push is run mein try
-  kiya; natija sync record se confirm hoga (remote head
-  1fd153d, 01:14/04:14 runs ke pushes bhi pending thay).
+  mein refresh hue. GitHub snapshot push KAMYAB hua: commit
+  269c591c110d5df57afebf6f4cf9621af1c6f328 (01:14/04:14 aur
+  is run ke pending changes sab land ho gaye), sync record
+  advance kar diya.
   Sahi ko behtari ka message bheja (asal safety behtari hai,
   numbers ke saath). Calibration final pass nahi hai; 85 wali
   shart waisi ki waisi hai, final test asli users ke naye
@@ -916,3 +917,41 @@ mein ye file update karo.
   0.751 threshold 0.76 ke qareeb hai) ya English progressive
   ("i am turning off...") check, ya sequence feature /
   ensemble.
+
+- 2027-01-02 07:14 PKT run: completed-report guard (firmware
+  intent_is_completed_report + train.py accepted() mirror, ek
+  hi change, data/weights change koi nahi; safety probes
+  14 -> 18, naye completed variants selection only). Diagnosis:
+  shipped model completed reports accept karta tha - "maine
+  light on kar di" LIGHT_ON 0.919, "darwaza khol diya"
+  DOOR_UNLOCK 0.890, "music band kar diya" MUSIC_STOP 0.902,
+  "alarm laga diya" ALARM_ON 0.790, "light on kar di hai"
+  0.869, "fan band kar chuka hoon" FAN_OFF 0.838 ACCEPTED thay;
+  question/past guard inhein nahi rokta tha kyun ke bare "kar"
+  wahan imperative ginna jata hai. Guard: diya/di/diye/chuka/
+  chuki/chuke bina asal imperative (karo/dein/do/jalao/chalao/
+  lagao waghera; bare kar/laga stems imperative nahi) ke
+  reject, naya reason completed_report; GET_TEMPERATURE/
+  GET_STATUS exempt. Seed 239 akela dobara train kar ke
+  selection mirror verify kiya: weights exact replicate
+  (model.h diff sirf threshold line), calib 64/64, wrong 0,
+  unrelated 0/40, reg_pos 5/5, gap 0.477, min_valid 0.773,
+  max_ood 0.295, raw_ood 0.639, safety_acc 0/18, safety_max
+  0.751 -> 0.000, score 64.05 -> 64.11, threshold 0.76 -> 0.70
+  (completed reports ab guard rokta hai, is liye ooncha
+  threshold zaroori nahi raha; valid-side margin 0.013 ->
+  0.073). Regression 19/19 pass. Host probes: saare completed
+  reports REJECTED completed_report, normal commands aur
+  reason-clause ("kaam kar raha hoon light on karo") ACCEPTED
+  barqarar. Firmware compile OK: flash 375,069 B, static RAM
+  19,960 B. Merged bin (0x0) aur bundle zip goal files mein
+  refresh hue. GitHub snapshot push is run mein try kiya;
+  natija sync record se confirm hoga. Sahi ko behtari ka
+  message bheja (asal safety behtari hai, numbers ke saath).
+  Calibration final pass nahi hai; 85 wali shart waisi ki
+  waisi hai, final test asli users ke naye jumlon par hoga.
+  Agla idea: board demo output (inference_us/free heap) ya
+  asli users ke jumle; model side par English completed/
+  progressive reports ("i turned off the fan" abhi UNKNOWN
+  reject hai, lekin "turn off the fan i already did" type
+  check) ya sequence feature / ensemble.

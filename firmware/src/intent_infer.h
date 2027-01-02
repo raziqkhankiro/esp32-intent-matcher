@@ -7,6 +7,7 @@
 //   UNKNOWN intent, low confidence/margin/known   -> reject
 //   question / past tense without an imperative   -> reject
 //   progressive report ("... kar raha hoon")      -> reject
+//   completed report ("... kar diya/chuka hoon")  -> reject
 //   minus / decimal / overlong numbers            -> reject
 #pragma once
 #include <algorithm>
@@ -29,6 +30,7 @@ enum IntentReason {
   REASON_QUESTION_PAST,
   REASON_INVALID_NUMBER,
   REASON_PROGRESSIVE_REPORT,
+  REASON_COMPLETED_REPORT,
 };
 
 static inline const char* intent_reason_name(int r) {
@@ -36,7 +38,8 @@ static inline const char* intent_reason_name(int r) {
                                 "low_margin", "negation", "unknown_intent",
                                 "number_missing", "number_out_of_range",
                                 "multi_command", "question_past",
-                                "invalid_number", "progressive_report"};
+                                "invalid_number", "progressive_report",
+                                "completed_report"};
   return names[r];
 }
 
@@ -312,6 +315,38 @@ static inline bool intent_is_progressive_report(
   return marker && !imperative;
 }
 
+// Completed action reports must not run actions (2027-01-02 run):
+// "maine light on kar di" (LIGHT_ON 0.919), "darwaza khol diya"
+// (DOOR_UNLOCK 0.890), "music band kar diya" (0.902) and "fan band
+// kar chuka hoon" (0.838) were ACCEPTED - the speaker is reporting
+// a finished action, not commanding the board. The question/past
+// guard misses these because bare "kar" counts as an imperative
+// there. Marker is diya/di/diye or chuka/chuki/chuke. A real
+// imperative elsewhere still runs ("diya jalao" = light the lamp,
+// jalao is a real imperative), so reason clauses keep working.
+// Bare stems (kar/laga/chala) are NOT imperatives here - they are
+// part of the report itself. Information intents are exempt, same
+// as question/past and progressive report.
+static inline bool intent_is_completed_report(
+    const char* name, const std::vector<std::string>& words) {
+  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
+    return false;
+  static const char* markers[] = {"diya", "di", "diye",
+                                  "chuka", "chuki", "chuke"};
+  static const char* imperatives[] = {"karo", "dein", "do", "jalao",
+                                      "bujhao", "chalao", "roko", "rok",
+                                      "kholo", "lagao", "sunao", "batao",
+                                      "rakho", "please"};
+  bool marker = false, imperative = false;
+  for (auto& w : words) {
+    if (in_list(w, markers, sizeof(markers) / sizeof(markers[0])))
+      marker = true;
+    if (in_list(w, imperatives, sizeof(imperatives) / sizeof(imperatives[0])))
+      imperative = true;
+  }
+  return marker && !imperative;
+}
+
 static inline IntentResult intent_match(const std::string& text,
                                         float threshold) {
   auto words = intent_words(text);
@@ -414,6 +449,8 @@ static inline IntentResult intent_match(const std::string& text,
     r.reason = REASON_QUESTION_PAST;
   } else if (intent_is_progressive_report(name, words)) {
     r.reason = REASON_PROGRESSIVE_REPORT;
+  } else if (intent_is_completed_report(name, words)) {
+    r.reason = REASON_COMPLETED_REPORT;
   } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {

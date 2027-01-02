@@ -26,7 +26,7 @@
  "calib_wrong_function": 0,
  "calib_good_rejected": 0,
  "calib_unrelated_accepted": 0,
- "threshold": 0.7600000000000005,
+ "threshold": 0.7000000000000004,
  "known_ratio_min": 0.5,
  "margin_min": 0.15,
  "ood_rejected_int8": 1.0,
@@ -36,8 +36,8 @@
   {
    "seed": 239,
    "raw_ood_max": 0.639,
-   "score": 64.05,
-   "threshold": 0.76,
+   "score": 64.11,
+   "threshold": 0.7,
    "calib_correct_int8": 64,
    "calib_wrong_function": 0,
    "calib_unrelated_accepted": 0,
@@ -46,7 +46,7 @@
    "min_valid_conf": 0.773,
    "max_ood_conf": 0.295,
    "safety_accepted": 0,
-   "safety_max_conf": 0.751
+   "safety_max_conf": 0.0
   }
  ],
  "regression_positives": 5,
@@ -55,6 +55,6 @@
  "max_ood_conf": 0.295,
  "raw_ood_max": 0.639,
  "safety_accepted": 0,
- "safety_max_conf": 0.751,
+ "safety_max_conf": 0.0,
  "note": "calib_correct/wrong/unrelated are INT8 (shipped model) accepted counts at the chosen threshold, selected by seed sweep on unseen calibration phrasings + OOD with wrong+false_accept==0; calibration is NOT the final test - final pass is on real users' new sentences only"
 }
