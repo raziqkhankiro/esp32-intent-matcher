@@ -6,7 +6,7 @@
 //   number missing / out of range                 -> reject
 //   UNKNOWN intent, low confidence/margin/known   -> reject
 //   question / past tense without an imperative   -> reject
-//   progressive report ("... kar raha hoon")      -> reject
+//   progressive report ("... kar raha hoon/tha")  -> reject
 //   completed report ("... kar diya/chuka hoon")  -> reject
 //   future/intention report ("main ... karunga")  -> reject
 //   wish / hypothetical ("kaash light on hoti")   -> reject
@@ -297,7 +297,12 @@ static inline bool intent_is_question_past(const char* name,
 // "ac band kar raha hoon" (AC_OFF 0.986) and "alarm laga raha hoon"
 // (ALARM_ON 0.988) were ACCEPTED - the speaker is reporting what they
 // are doing, not commanding the board. Marker is a raha/rahi/rahe +
-// hoon/hun/hai/hain sequence. A real imperative elsewhere still runs,
+// hoon/hun/hai/hain sequence. Past progressive added later the same
+// day: "main light on kar raha tha" (0.932), "main fan band kar raha
+// tha" (0.950) and "woh light on kar rahi thi" (0.991) were ACCEPTED
+// - the question/past guard's tha/thi marker is bypassed because bare
+// "kar" counts as an imperative there, so raha/rahi/rahe + tha/thi/the
+// is a marker here too. A real imperative elsewhere still runs,
 // so reason clauses work: "kaam kar raha hoon, light on karo" and
 // "neend aa rahi hai, alarm lagao" run. Bare stems (kar/laga/chala)
 // are NOT imperatives here - they are part of the report itself.
@@ -318,7 +323,9 @@ static inline bool intent_is_progressive_report(
     if ((words[i] == "raha" || words[i] == "rahi" || words[i] == "rahe") &&
         i + 1 < words.size() &&
         (words[i + 1] == "hoon" || words[i + 1] == "hun" ||
-         words[i + 1] == "hai" || words[i + 1] == "hain"))
+         words[i + 1] == "hai" || words[i + 1] == "hain" ||
+         words[i + 1] == "tha" || words[i + 1] == "thi" ||
+         words[i + 1] == "the"))
       marker = true;
   }
   return marker && !imperative;

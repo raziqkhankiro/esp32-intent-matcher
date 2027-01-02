@@ -661,6 +661,9 @@ def object_present(name, text):
 # hoon/hun/hai/hain, unless a real imperative is also present (reason
 # clause: "kaam kar raha hoon, light on karo" still runs). Bare stems
 # kar/laga/chala are not imperatives - they are part of the report.
+# Past progressive added later the same day: "main light on kar raha
+# tha" (0.932) / "woh light on kar rahi thi" (0.991) were accepted -
+# raha/rahi/rahe + tha/thi/the is a marker too.
 # GET_TEMPERATURE/GET_STATUS exempt, same as question/past.
 PROGRESSIVE_IMPERATIVES = {"karo", "dein", "do", "jalao", "bujhao",
                            "chalao", "roko", "rok", "kholo", "lagao",
@@ -673,7 +676,8 @@ def is_progressive_report(name, text):
     from common import words_of
     ws = words_of(text)
     marker = any(ws[i] in ("raha", "rahi", "rahe")
-                 and ws[i + 1] in ("hoon", "hun", "hai", "hain")
+                 and ws[i + 1] in ("hoon", "hun", "hai", "hain",
+                                   "tha", "thi", "the")
                  for i in range(len(ws) - 1))
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
@@ -899,6 +903,8 @@ def main():
         "main light on kar sakta hoon",
         "main fan band kar sakti hun",
         "alarm laga sakta hoon", "she can stop the music",
+        "main light on kar raha tha", "main fan band kar raha tha",
+        "woh light on kar rahi thi", "main music band kar raha tha",
     ]
     known_safety = [tokenize(t)[1] for t in safety_probes]
 

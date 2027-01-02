@@ -34,12 +34,13 @@ mein ye file update karo.
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative/ability phrases (32 probes,
+  penalty bhi hai: report/state/relative/ability phrases (36 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Safety_accepted 0/32, safety_max 0.000 (har probe guard
+  -5. Safety_accepted 0/36, safety_max 0.000 (har probe guard
   ya UNKNOWN se reject hota hai).
   Guards: progressive-report (06:14 run, raha/rahi/rahe +
-  hoon/hun/hai/hain), completed-report (07:14 run, diya/di/
+  hoon/hun/hai/hain; 14:14 run mein past progressive tha/thi/the
+  bhi), completed-report (07:14 run, diya/di/
   diye/chuka/chuki/chuke; 08:14 run mein English past turned/
   locked/unlocked/switched/started/stopped/played bhi) aur
   future-report (08:14 run, future suffix unga/ungi/enge/ega/
@@ -1164,3 +1165,43 @@ mein ye file update karo.
   ya asli users ke jumle; model side par sequence feature /
   ensemble, ya permission question ("can i ...") type check -
   abhi UNKNOWN reject hai.
+
+- 2027-01-02 14:14 PKT run: past-progressive report guard
+  (progressive guard mein raha/rahi/rahe + tha/thi/the joda,
+  firmware intent_is_progressive_report + train.py accepted()
+  mirror, ek hi change, data/weights change koi nahi; safety
+  probes 32 -> 36). Diagnosis: shipped model past-progressive
+  reports command samajh kar accept karta tha - "main light on
+  kar raha tha" LIGHT_ON 0.932, "main fan band kar raha tha"
+  FAN_OFF 0.950, "woh light on kar rahi thi" 0.991, "main music
+  band kar raha tha" 0.976, "main ac on kar raha tha" 0.956,
+  "main darwaza lock kar raha tha" 0.965, "fan speed 3 kar raha
+  tha" 0.955, "ac 24 par kar raha tha" 0.948 ACCEPTED thay;
+  question/past guard ka tha/thi marker bare "kar" ko imperative
+  gin kar bypass ho jata tha. Ab ye saare REJECTED
+  progressive_report hain, asal imperative wala reason clause
+  ("kaam kar raha tha light on karo" 0.847) ACCEPTED barqarar,
+  "light on karni chahiye" bhi ACCEPTED barqarar (Sahi ka
+  faisla). Seed 239 akela dobara train kar ke selection mirror
+  verify kiya: weights exact replicate (model.h md5 11b41d03...
+  wahi, metrics md5 bhi wahi), calib 64/64, wrong 0, unrelated
+  0/40, reg_pos 5/5, threshold 0.70, gap 0.477, min_valid 0.773,
+  max_ood 0.295, raw_ood 0.639, safety_acc 0/36, safety_max
+  0.000, score 64.11. Regression 19/19 pass. Firmware compile
+  OK: flash 376,929 B, static RAM 20,216 B. Merged bin (0x0)
+  aur bundle zip goal files mein refresh hue. GitHub snapshot
+  push is run mein try kiya; natija sync record se confirm hoga
+  (pichla remote head ff4a3f7 tha). Sahi ko behtari ka message
+  bheja (asal safety behtari hai, numbers ke saath).
+  Calibration final pass nahi hai; 85 wali shart waisi ki waisi
+  hai, final test asli users ke naye jumlon par hoga. Agla
+  idea: board demo output (inference_us/free heap) ya asli
+  users ke jumle; model side par English third-person habitual
+  statement ("he turns on the light" 0.742, "he stops the
+  music" 0.708, "she switches off the light" 0.844 abhi
+  ACCEPTED hain - note intent_words trailing "s" hata deta hai,
+  is liye he/she + verb stem dekhna hoga) ya sequence feature /
+  ensemble. Desire statements ("i want to turn on the light"
+  0.935, "main chahta hoon ke light on ho" 0.984 ACCEPTED) par
+  guard mat lagao jab tak Sahi na kahe - chahiye faisle ki
+  tarah ye bhi command samjha ja sakta hai.
