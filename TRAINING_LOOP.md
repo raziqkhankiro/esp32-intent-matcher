@@ -34,9 +34,9 @@ mein ye file update karo.
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative phrases (32 probes,
+  penalty bhi hai: report/state/relative phrases (28 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Safety_accepted 0/32, safety_max 0.000 (har probe guard
+  -5. Safety_accepted 0/28, safety_max 0.000 (har probe guard
   ya UNKNOWN se reject hota hai).
   Guards: progressive-report (06:14 run, raha/rahi/rahe +
   hoon/hun/hai/hain), completed-report (07:14 run, diya/di/
@@ -49,16 +49,15 @@ mein ye file update karo.
   will/shall, ya am/is/are + going to; "will you ..." polite
   request hai, marker nahi) aur wish/hypothetical (10:14 run,
   kaash/kash/wish ya hota/hoti/hote, karta/karti/karte;
-  "agar" akela marker nahi, conditional command chalta hai) aur
-  obligation/intention statement (12:14 run, chahiye/chahiyen/
-  should, need/needs/have/has + to, ya infinitive na/ni + hai/
-  hain; "chahiye to light on karo" asal imperative ke saath
-  chalta hai) - sab bina
+  "agar" akela marker nahi, conditional command chalta hai) - sab bina
   asal imperative ke reject, firmware + python selection
   mirror dono. Completed guard ki wajah se threshold 0.76 ->
   0.70 wapas aa gaya tha aur valid-side margin 0.013 -> 0.073
   ho gaya tha. Weights wahi seed 239 hain (model.h md5
-  11b41d03... barqarar).
+  11b41d03... barqarar). SAHI KA FAISLA (2027-01-02 12:41):
+  "chahiye" wala jumla ("light on karni chahiye") COMMAND
+  samjha jaye, accepted rakho - 12:14 run ka obligation guard
+  isi liye revert kar diya gaya, dobara mat lagao.
 - Note: pehle calibration float model par hoti thi, is liye report
   63/64 tha lekin shipped INT8 model th=0.80 par asal mein 62/64
   accept karta tha. Ab selection + threshold INT8 par hota hai.
@@ -1107,3 +1106,27 @@ mein ye file update karo.
   users ke jumle; model side par permission/ability statement
   ("main light on kar sakta hoon" type check) ya sequence
   feature / ensemble.
+
+- 2027-01-02 12:57 PKT correction: 12:14 run ka obligation/
+  intention guard REVERT kar diya, Sahi ke 12:41 faisle par
+  ("Chahiye wala jumla command samjho"). Wo run Sahi ke faisle
+  se pehle shuru hua tha aur ulta guard laga gaya tha. Firmware
+  intent_is_obligation_statement + REASON_OBLIGATION_STATEMENT,
+  train.py is_obligation_statement mirror aur 4 obligation
+  safety probes hata diye (probes 32 -> 28); baqi saare guards
+  (wish/future/completed/progressive/state/relative) barqarar.
+  Weights change koi nahi (seed 239, model.h md5 11b41d03...
+  wahi), threshold 0.70. Verify: host test par "light on karni
+  chahiye" LIGHT_ON 0.909 ACCEPTED, "fan speed 3 karni chahiye"
+  FAN_SPEED 0.945 ACCEPTED, "we should stop the music"
+  MUSIC_STOP 0.894 ACCEPTED; 28 safety probes 0 accepted;
+  regression 19/19 pass; calibration 64/64, wrong 0, unrelated
+  0/40 (metrics.json wahi). Firmware compile OK: flash
+  376,329 B, static RAM 20,168 B (12:14 guard se pehle wale
+  numbers par wapas). Merged bin (0x0) aur bundle zip goal
+  files mein refresh hue. GitHub snapshot push try kiya; natija
+  sync record se confirm hoga (pichla remote head 0466a9b tha,
+  jis mein ghalat guard tha). Calibration final pass nahi hai;
+  85 wali shart waisi ki waisi hai. Agla idea: board demo
+  output ya asli users ke jumle; model side par permission/
+  ability statement check ya sequence feature / ensemble.

@@ -10,7 +10,8 @@
 //   completed report ("... kar diya/chuka hoon")  -> reject
 //   future/intention report ("main ... karunga")  -> reject
 //   wish / hypothetical ("kaash light on hoti")   -> reject
-//   obligation statement ("light on karni chahiye") -> reject
+//   NOTE: "chahiye" sentences ("light on karni chahiye") are
+//   COMMANDS per Sahi's 2027-01-02 decision - no guard for them.
 //   minus / decimal / overlong numbers            -> reject
 #pragma once
 #include <algorithm>
@@ -36,7 +37,6 @@ enum IntentReason {
   REASON_COMPLETED_REPORT,
   REASON_FUTURE_REPORT,
   REASON_WISH_HYPOTHETICAL,
-  REASON_OBLIGATION_STATEMENT,
 };
 
 static inline const char* intent_reason_name(int r) {
@@ -46,8 +46,7 @@ static inline const char* intent_reason_name(int r) {
                                 "multi_command", "question_past",
                                 "invalid_number", "progressive_report",
                                 "completed_report", "future_report",
-                                "wish_hypothetical",
-                                "obligation_statement"};
+                                "wish_hypothetical"};
   return names[r];
 }
 
@@ -455,47 +454,9 @@ static inline bool intent_is_wish_hypothetical(
   return marker && !imperative;
 }
 
-// Obligation / intention statements must not run actions
-// (2027-01-02 run): "light on karni chahiye" (LIGHT_ON 0.909),
-// "light on honi chahiye" (0.942), "fan speed 3 karni chahiye"
-// (FAN_SPEED 0.945), "light on karni hai" (0.961), "light jalani
-// hai" (0.899), "we should stop the music" (MUSIC_STOP 0.894) and
-// "i need to turn on the light" (0.742) were ACCEPTED - saying
-// something should / needs to happen is not commanding the board.
-// Marker is chahiye/chahiyen or should, need/needs/have/has + to,
-// or an infinitive (word ending na/ni) + hai/hain. A real
-// imperative elsewhere still runs: "chahiye to light on karo" and
-// "agar light chahiye to on karo" run. Bare stems are not
-// imperatives here, same as the other report guards. Information
-// intents are exempt, same as the other guards.
-static inline bool intent_is_obligation_statement(
-    const char* name, const std::vector<std::string>& words) {
-  if (strcmp(name, "GET_TEMPERATURE") == 0 || strcmp(name, "GET_STATUS") == 0)
-    return false;
-  static const char* imperatives[] = {"karo", "dein", "do", "jalao",
-                                      "bujhao", "chalao", "roko", "rok",
-                                      "kholo", "lagao", "sunao", "batao",
-                                      "rakho", "please"};
-  bool marker = false, imperative = false;
-  for (size_t i = 0; i < words.size(); i++) {
-    const std::string& w = words[i];
-    if (in_list(w, imperatives,
-                sizeof(imperatives) / sizeof(imperatives[0])))
-      imperative = true;
-    if (w == "chahiye" || w == "chahiyen" || w == "should")
-      marker = true;
-    if ((w == "need" || w == "needs" || w == "have" || w == "has") &&
-        i + 1 < words.size() && words[i + 1] == "to")
-      marker = true;
-    if (w.size() >= 4 &&
-        (w.compare(w.size() - 2, 2, "na") == 0 ||
-         w.compare(w.size() - 2, 2, "ni") == 0) &&
-        i + 1 < words.size() &&
-        (words[i + 1] == "hai" || words[i + 1] == "hain"))
-      marker = true;
-  }
-  return marker && !imperative;
-}
+// No obligation/"chahiye" guard: Sahi decided 2027-01-02 that
+// "light on karni chahiye" is a COMMAND and must be accepted.
+// (A guard added by the 12:14 run the same day was reverted.)
 
 static inline IntentResult intent_match(const std::string& text,
                                         float threshold) {
@@ -605,8 +566,6 @@ static inline IntentResult intent_match(const std::string& text,
     r.reason = REASON_FUTURE_REPORT;
   } else if (intent_is_wish_hypothetical(name, words)) {
     r.reason = REASON_WISH_HYPOTHETICAL;
-  } else if (intent_is_obligation_statement(name, words)) {
-    r.reason = REASON_OBLIGATION_STATEMENT;
   } else if (temp_word && ac_word && number < 0 && !on_word) {
     r.reason = REASON_NUMBER_MISSING;
   } else if (speed_word && number < 0 && strcmp(name, "FAN_OFF") != 0) {
