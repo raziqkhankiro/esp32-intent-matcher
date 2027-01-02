@@ -759,6 +759,32 @@ def is_wish_hypothetical(name, text):
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
 
+# Obligation/intention-statement guard mirror (2027-01-02 run,
+# firmware intent_is_obligation_statement): "light on karni
+# chahiye" (0.909), "light on honi chahiye" (0.942), "fan speed 3
+# karni chahiye" (0.945), "light on karni hai" (0.961), "we should
+# stop the music" (0.894) and "i need to turn on the light"
+# (0.742) were accepted - saying something should / needs to
+# happen is not a command. Marker chahiye/chahiyen/should,
+# need/needs/have/has + to, or infinitive (ending na/ni) +
+# hai/hain, unless a real imperative is also present ("chahiye to
+# light on karo" still runs). GET_TEMPERATURE/GET_STATUS exempt.
+def is_obligation_statement(name, text):
+    if name in ("GET_TEMPERATURE", "GET_STATUS"):
+        return False
+    from common import words_of
+    ws = words_of(text)
+    marker = any(w in ("chahiye", "chahiyen", "should") for w in ws)
+    marker = marker or any(
+        ws[i] in ("need", "needs", "have", "has") and ws[i + 1] == "to"
+        for i in range(len(ws) - 1))
+    marker = marker or any(
+        len(ws[i]) >= 4 and ws[i].endswith(("na", "ni"))
+        and ws[i + 1] in ("hai", "hain")
+        for i in range(len(ws) - 1))
+    return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
+
+
 def accepted(p_row, known_ratio, threshold, text=""):
     s = np.sort(p_row)[::-1]
     name = INTENT_NAMES[p_row.argmax()]
@@ -768,6 +794,7 @@ def accepted(p_row, known_ratio, threshold, text=""):
             and not is_completed_report(name, text)
             and not is_future_report(name, text)
             and not is_wish_hypothetical(name, text)
+            and not is_obligation_statement(name, text)
             and s[0] >= threshold and known_ratio >= KNOWN_MIN
             and (s[0] - s[1]) >= MARGIN_MIN)
 
@@ -863,6 +890,8 @@ def main():
         "kaash light on hoti", "kaash fan band hota",
         "agar fan band hota to neend aa jati",
         "light sham ko on hoti hai",
+        "light on karni chahiye", "light on karni hai",
+        "fan speed 3 karni chahiye", "we should stop the music",
     ]
     known_safety = [tokenize(t)[1] for t in safety_probes]
 

@@ -34,9 +34,9 @@ mein ye file update karo.
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative phrases (28 probes,
+  penalty bhi hai: report/state/relative phrases (32 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Safety_accepted 0/28, safety_max 0.000 (har probe guard
+  -5. Safety_accepted 0/32, safety_max 0.000 (har probe guard
   ya UNKNOWN se reject hota hai).
   Guards: progressive-report (06:14 run, raha/rahi/rahe +
   hoon/hun/hai/hain), completed-report (07:14 run, diya/di/
@@ -49,8 +49,11 @@ mein ye file update karo.
   will/shall, ya am/is/are + going to; "will you ..." polite
   request hai, marker nahi) aur wish/hypothetical (10:14 run,
   kaash/kash/wish ya hota/hoti/hote, karta/karti/karte;
-  "agar" akela marker nahi, conditional command chalta hai) -
-  sab bina
+  "agar" akela marker nahi, conditional command chalta hai) aur
+  obligation/intention statement (12:14 run, chahiye/chahiyen/
+  should, need/needs/have/has + to, ya infinitive na/ni + hai/
+  hain; "chahiye to light on karo" asal imperative ke saath
+  chalta hai) - sab bina
   asal imperative ke reject, firmware + python selection
   mirror dono. Completed guard ki wajah se threshold 0.76 ->
   0.70 wapas aa gaya tha aur valid-side margin 0.013 -> 0.073
@@ -1066,7 +1069,41 @@ mein ye file update karo.
   ke saath). Calibration final pass nahi hai; 85 wali shart
   waisi ki waisi hai, final test asli users ke naye jumlon par
   hoga. Agla idea: board demo output (inference_us/free heap)
-  ya asli users ke jumle; model side par "chahiye" statement
-  ("light on karni chahiye" 0.909 ACCEPTED hai - pehle tay
-  karna hai ke ye command samjha jaye ya nahi) ya sequence
+  ya asli users ke jumle; model side par sequence feature /
+  ensemble. SAHI KA FAISLA (2027-01-02): "chahiye" wala jumla
+  ("light on karni chahiye") COMMAND samjha jaye - is ke liye
+  reject guard mat lagao, accepted hi rakho.
+
+- 2027-01-02 12:14 PKT run: obligation/intention statement guard
+  (firmware intent_is_obligation_statement + train.py accepted()
+  mirror, ek hi change, data/weights change koi nahi; safety
+  probes 28 -> 32). Diagnosis: shipped model "chahiye / karna
+  hai" wale statement jumle command samajh kar accept karta tha
+  - "light on karni chahiye" LIGHT_ON 0.909, "light on honi
+  chahiye" 0.942, "fan speed 3 karni chahiye" FAN_SPEED 0.945,
+  "light on karni hai" 0.961, "light jalani hai" 0.899,
+  "tumhe light on karni chahiye" 0.788, "we should stop the
+  music" MUSIC_STOP 0.894 aur "i need to turn on the light"
+  0.742 ACCEPTED thay; baqi chahiye forms UNKNOWN reject thay.
+  Guard: chahiye/chahiyen/should, need/needs/have/has + to, ya
+  infinitive (na/ni par khatam lafz) + hai/hain, bina asal
+  imperative ke reject, naya reason obligation_statement;
+  "chahiye to light on karo" (0.915) aur "agar light chahiye to
+  on karo" (0.931) ACCEPTED barqarar, GET_TEMPERATURE/GET_STATUS
+  exempt. Seed 239 akela dobara train kar ke selection mirror
+  verify kiya: weights exact replicate (model.h md5 11b41d03...
+  wahi, metrics md5 bhi wahi), calib 64/64, wrong 0, unrelated
+  0/40, reg_pos 5/5, threshold 0.70, gap 0.477, min_valid 0.773,
+  max_ood 0.295, raw_ood 0.639, safety_acc 0/32,
+  safety_max 0.000, score 64.11. Regression 19/19 pass.
+  Firmware compile OK: flash 376,833 B, static RAM 20,216 B.
+  Merged bin (0x0) aur bundle zip goal files mein refresh hue.
+  GitHub snapshot push is run mein try kiya; natija sync record
+  se confirm hoga (pichla remote head 8e66ff7 tha). Sahi ko
+  behtari ka message bheja (asal safety behtari hai, numbers ke
+  saath). Calibration final pass nahi hai; 85 wali shart waisi
+  ki waisi hai, final test asli users ke naye jumlon par hoga.
+  Agla idea: board demo output (inference_us/free heap) ya asli
+  users ke jumle; model side par permission/ability statement
+  ("main light on kar sakta hoon" type check) ya sequence
   feature / ensemble.
