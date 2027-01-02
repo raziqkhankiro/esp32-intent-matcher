@@ -363,6 +363,11 @@ static inline bool intent_is_completed_report(
 // verb form (suffix unga/ungi/enge/ega/egi, plus hoga/hogi/honge)
 // or a wala/wali/wale + hoon/hun/hai/hain sequence. "karoge" is
 // deliberately NOT a marker: "light on karoge?" is a polite request.
+// English future added later the same day: "i will turn on the
+// light" (0.820) and "she will stop the music" (0.969) were
+// ACCEPTED. Marker is a subject pronoun (i/we/he/she/they) + will/
+// shall, or am/is/are + going to. "will you turn on the light" has
+// no subject before "will" - it is a polite request and still runs.
 // A real imperative elsewhere still runs, so reason clauses keep
 // working. Information intents are exempt, same as the other
 // report guards.
@@ -391,6 +396,18 @@ static inline bool intent_is_future_report(
         i + 1 < words.size() &&
         (words[i + 1] == "hoon" || words[i + 1] == "hun" ||
          words[i + 1] == "hai" || words[i + 1] == "hain"))
+      marker = true;
+    // English future: subject pronoun + will/shall ("i will turn
+    // on the light"), but not "will you ..." (polite request).
+    if ((w == "i" || w == "we" || w == "he" || w == "she" ||
+         w == "they") &&
+        i + 1 < words.size() &&
+        (words[i + 1] == "will" || words[i + 1] == "shall"))
+      marker = true;
+    // English "going to" future: "she is going to stop the music".
+    if ((w == "am" || w == "is" || w == "are") &&
+        i + 2 < words.size() && words[i + 1] == "going" &&
+        words[i + 2] == "to")
       marker = true;
   }
   return marker && !imperative;

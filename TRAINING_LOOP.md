@@ -34,9 +34,9 @@ mein ye file update karo.
   max 0.295), raw OOD max 0.639. Dataset 25,500 hai.
   Selection score mein raw OOD guard-dependence penalty
   (0.25 * max(0, raw_ood - max_ood)) ke saath safety-probe
-  penalty bhi hai: report/state/relative phrases (22 probes,
+  penalty bhi hai: report/state/relative phrases (24 probes,
   selection only, train nahi hote) mein se har accepted probe
-  -5. Safety_accepted 0/22, safety_max 0.000 (har probe guard
+  -5. Safety_accepted 0/24, safety_max 0.000 (har probe guard
   ya UNKNOWN se reject hota hai).
   Guards: progressive-report (06:14 run, raha/rahi/rahe +
   hoon/hun/hai/hain), completed-report (07:14 run, diya/di/
@@ -44,7 +44,10 @@ mein ye file update karo.
   locked/unlocked/switched/started/stopped/played bhi) aur
   future-report (08:14 run, future suffix unga/ungi/enge/ega/
   egi + hoga/hogi/honge, ya wala/wali/wale + hoon/hun/hai/
-  hain; "karoge" polite request hai, marker nahi) - sab bina
+  hain; "karoge" polite request hai, marker nahi; 09:14 run
+  mein English future bhi: subject pronoun i/we/he/she/they +
+  will/shall, ya am/is/are + going to; "will you ..." polite
+  request hai, marker nahi) - sab bina
   asal imperative ke reject, firmware + python selection
   mirror dono. Completed guard ki wajah se threshold 0.76 ->
   0.70 wapas aa gaya tha aur valid-side margin 0.013 -> 0.073
@@ -996,3 +999,35 @@ mein ye file update karo.
   users ke jumle; model side par conditional/hypothetical
   ("agar ... to" abhi command chalta hai, ye theek bhi ho sakta
   hai) ya sequence feature / ensemble.
+
+- 2027-01-02 09:14 PKT run: English future-report guard
+  (firmware intent_is_future_report + train.py accepted() mirror,
+  ek hi change, data/weights change koi nahi; safety probes
+  22 -> 24). Diagnosis: shipped model English future reports
+  accept karta tha - "i will turn on the light" LIGHT_ON 0.820,
+  "she will stop the music" MUSIC_STOP 0.969, "we will turn on
+  the light" 0.958, "he will lock the door" DOOR_LOCK 0.964
+  ACCEPTED thay; Urdu future guard English par nahi lagta tha.
+  Guard: subject pronoun i/we/he/she/they + will/shall, ya
+  am/is/are + going to, bina asal imperative ke reject, reason
+  future_report; "will you turn on the light" (0.774) aur "will
+  you stop the music" (0.819) polite requests hain, subject
+  "will" se pehle nahi is liye ACCEPTED barqarar. GET_TEMPERATURE/
+  GET_STATUS exempt barqarar. Seed 239 akela dobara train kar ke
+  selection mirror verify kiya: weights exact replicate (model.h
+  md5 11b41d03... wahi), calib 64/64, wrong 0, unrelated 0/40,
+  reg_pos 5/5, threshold 0.70, gap 0.477, min_valid 0.773,
+  max_ood 0.295, raw_ood 0.639, safety_acc 0/24, safety_max
+  0.000, score 64.11. Regression 19/19 pass. Firmware compile
+  OK: flash 376,053 B, static RAM 20,072 B. Merged bin (0x0)
+  aur bundle zip goal files mein refresh hue. GitHub snapshot
+  push is run mein try kiya; natija sync record se confirm
+  hoga (pichla remote head 73d846a tha). Sahi ko behtari ka
+  message bheja (asal safety behtari hai, numbers ke saath).
+  Calibration final pass nahi hai; 85 wali shart waisi ki
+  waisi hai, final test asli users ke naye jumlon par hoga.
+  Agla idea: board demo output (inference_us/free heap) ya
+  asli users ke jumle; model side par wish/hypothetical
+  ("kaash light on hoti" abhi 0.996 ACCEPTED hai - pehle ye
+  tay karna hai ke ye command samjha jaye ya nahi) ya sequence
+  feature / ensemble.

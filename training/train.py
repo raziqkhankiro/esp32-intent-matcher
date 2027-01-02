@@ -708,6 +708,11 @@ def is_completed_report(name, text):
 # a command. Marker is a future verb suffix (unga/ungi/enge/ega/
 # egi, plus hoga/hogi/honge) or wala/wali/wale + hoon/hun/hai/
 # hain. "karoge" is deliberately not a marker (polite request).
+# English future added later the same day: "i will turn on the
+# light" (0.820) and "she will stop the music" (0.969) were
+# accepted. Marker is a subject pronoun (i/we/he/she/they) +
+# will/shall, or am/is/are + going to; "will you ..." has no
+# subject before "will" and stays a polite request.
 # GET_TEMPERATURE/GET_STATUS exempt, same as the other guards.
 def is_future_report(name, text):
     if name in ("GET_TEMPERATURE", "GET_STATUS"):
@@ -723,6 +728,14 @@ def is_future_report(name, text):
         ws[i] in ("wala", "wali", "wale")
         and ws[i + 1] in ("hoon", "hun", "hai", "hain")
         for i in range(len(ws) - 1))
+    marker = marker or any(
+        ws[i] in ("i", "we", "he", "she", "they")
+        and ws[i + 1] in ("will", "shall")
+        for i in range(len(ws) - 1))
+    marker = marker or any(
+        ws[i] in ("am", "is", "are")
+        and ws[i + 1] == "going" and ws[i + 2] == "to"
+        for i in range(len(ws) - 2))
     return marker and not (PROGRESSIVE_IMPERATIVES & set(ws))
 
 
@@ -825,6 +838,7 @@ def main():
         "music ki awaaz kam karo", "temperature barhao",
         "main light on karunga", "light on ho jayegi",
         "main ac on karne wala hoon", "she turned on the light",
+        "i will turn on the light", "she will stop the music",
     ]
     known_safety = [tokenize(t)[1] for t in safety_probes]
 
